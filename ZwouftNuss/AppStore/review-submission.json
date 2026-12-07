@@ -1,0 +1,18 @@
+{
+  "schema_version": "review-submission.v1",
+  "copy": {
+    "name": "ZwouftNuss",
+    "subtitle": "Room Dimensions & Furniture",
+    "promotional_text": "Organize room dimensions, catalog furniture pieces, and check walkway and rug clearances on your iPhone.",
+    "description": "ZwouftNuss is an offline home furniture and room measurement catalog. Store room widths and ceiling clearances in centimeters or inches, track existing furniture pieces with material notes, and use the built-in Room Planner to verify sofa walkway spacing, rug proportions, and dining chair pull-out clearances.",
+    "keywords": "furniture,room,dimensions,interior,clearance,rug,layout,measurements,home,catalog",
+    "copyright": "2026 ZwouftNuss Studio",
+    "review_notes": "Open Nook -> Room Planner & Guides to compute sofa walkway clearance, rug proportions, and test the optional Sightline camera guide or Room Acoustics microphone dBFS meter; permissions prompt only when tapped. No sign-in is required and no attribution SDK is included. All room and furniture data stays locally on device via CoreData. Reference guides connect to https://zwouftnuss-studio.juvymark1.workers.dev."
+  },
+  "checks": {
+    "privacy_url": "https://zwouftnuss-studio.juvymark1.workers.dev/privacy",
+    "support_url": "https://zwouftnuss-studio.juvymark1.workers.dev/support",
+    "terms_url": "https://zwouftnuss-studio.juvymark1.workers.dev/terms",
+    "login_required": false
+  }
+}

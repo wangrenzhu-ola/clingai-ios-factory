@@ -1,0 +1,18 @@
+{
+  "schema_version": "review-submission.v1",
+  "copy": {
+    "name": "TrioGyalt",
+    "subtitle": "Lumber Board-Foot & Cost Calc",
+    "promotional_text": "Calculate board feet, dressed softwood dimensions, kerf loss, and shop lumber quotes cleanly offline.",
+    "description": "TrioGyalt (PustroKind) is a practical lumber and cut-list calculator for woodworkers. Log rough or surfaced boards to compute total board feet, check S4S dressed sizes and plywood sheet counts, and estimate gross order quantities, blade kerf loss, and material costs in the Shop estimator.",
+    "keywords": "lumber,woodworking,board feet,cut list,carpentry,plywood,kerf,timber,workshop,calc",
+    "copyright": "2026 TrioGyalt Workshop",
+    "review_notes": "Open Shop (Cost & Kerf) to compute gross board-foot orders with waste and kerf loss, or tap Start Edge Guide / Start Knock Check for optional camera edge alignment and microphone timber-knock dBFS metering; permissions prompt only when tapped. No sign-in is required and no attribution SDK is included. Cut-list boards stay locally on device. Optional timber guides connect to https://pustrokind-studio.juvymark1.workers.dev."
+  },
+  "checks": {
+    "privacy_url": "https://pustrokind-studio.juvymark1.workers.dev/privacy",
+    "support_url": "https://pustrokind-studio.juvymark1.workers.dev/support",
+    "terms_url": "https://pustrokind-studio.juvymark1.workers.dev/terms",
+    "login_required": false
+  }
+}

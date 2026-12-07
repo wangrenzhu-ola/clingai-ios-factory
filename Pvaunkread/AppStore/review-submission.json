@@ -1,0 +1,19 @@
+{
+  "schema_version": "review-submission.v1",
+  "copy": {
+    "name": "Pvaunkread",
+    "subtitle": "Pottery Shrinkage & Kiln Log",
+    "promotional_text": "Calculate wet throwing sizes from clay shrinkage, track bisque and glaze pieces, and log firing targets offline.",
+    "description": "Pvaunkread is an offline-first pottery notebook built for ceramicists and studio potters. Record wet dimensions and clay shrinkage percentages to estimate fired bowl, mug, and vessel sizes before throwing. Filter pieces by greenware, bisque, or fired status, switch between common clay body presets, and copy clean studio summaries. Optionally browse Studio Workshop kiln reference charts and backup snapshots.",
+    "keywords": "pottery,ceramics,kiln,clay,shrinkage,glaze,stoneware,porcelain,studio,throwing",
+    "copyright": "2026 Pvaunkread Studio",
+    "review_notes": "Open Pots to add or filter pieces, apply clay body shrinkage presets, and copy studio summaries. Open Workshop -> Rim & Ping Bench to test the optional camera glaze reticle and microphone resonance ping meter; permissions prompt only when you tap Start. No sign-in is required. Pvaunkread integrates the Adjust SDK and displays the iOS App Tracking Transparency (ATT) prompt after launch solely for install campaign attribution; declining ATT does not restrict any notebook or workshop features. Optional workshop guides connect to https://pvaunkread.com.",
+    "whats_new": "Added clay body shrinkage presets, status filter chips with studio summary copy, and Rim & Ping Bench inside Studio Workshop for checking glaze lighting and fired vessel resonance."
+  },
+  "checks": {
+    "privacy_url": "https://pvaunkread.com/privacy",
+    "support_url": "https://pvaunkread.com/support",
+    "terms_url": "https://pvaunkread.com/terms",
+    "login_required": false
+  }
+}

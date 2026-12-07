@@ -1,0 +1,576 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		R10000000000000000000001 /* ZwouftNussApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000001 /* ZwouftNussApp.swift */; };
+		R10000000000000000000002 /* ZNAppIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000002 /* ZNAppIdentity.swift */; };
+		R10000000000000000000003 /* ZNAppLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000003 /* ZNAppLinks.swift */; };
+		R10000000000000000000004 /* ZNAppLocale.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000004 /* ZNAppLocale.swift */; };
+		R10000000000000000000005 /* ZNPieceCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000005 /* ZNPieceCategory.swift */; };
+		R10000000000000000000006 /* ZNAppPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000006 /* ZNAppPreferences.swift */; };
+		R10000000000000000000007 /* ZNPersistenceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000007 /* ZNPersistenceController.swift */; };
+		R10000000000000000000008 /* ZNRoomEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000008 /* ZNRoomEntity.swift */; };
+		R10000000000000000000009 /* ZNPieceEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000009 /* ZNPieceEntity.swift */; };
+		R1000000000000000000000A /* ZNMeasureFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000000A /* ZNMeasureFormat.swift */; };
+		R1000000000000000000000D /* ZNPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000000D /* ZNPalette.swift */; };
+		R1000000000000000000000E /* ZNDecorations.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000000E /* ZNDecorations.swift */; };
+		R1000000000000000000000F /* ZNPageBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000000F /* ZNPageBackground.swift */; };
+		R10000000000000000000010 /* ZNLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000010 /* ZNLayout.swift */; };
+		R10000000000000000000011 /* ZNShellRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000011 /* ZNShellRoot.swift */; };
+		R10000000000000000000012 /* ZNShellTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000012 /* ZNShellTabs.swift */; };
+		R10000000000000000000013 /* ZNScreenHearth.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000013 /* ZNScreenHearth.swift */; };
+		R10000000000000000000014 /* ZNScreenPiecesList.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000014 /* ZNScreenPiecesList.swift */; };
+		R10000000000000000000015 /* ZNScreenPieceForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000015 /* ZNScreenPieceForm.swift */; };
+		R10000000000000000000016 /* ZNScreenPieceDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000016 /* ZNScreenPieceDetail.swift */; };
+		R10000000000000000000017 /* ZNScreenRoomsList.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000017 /* ZNScreenRoomsList.swift */; };
+		R10000000000000000000018 /* ZNScreenRoomForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000018 /* ZNScreenRoomForm.swift */; };
+		R10000000000000000000019 /* ZNScreenRoomDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000019 /* ZNScreenRoomDetail.swift */; };
+		R1000000000000000000001A /* ZNScreenNook.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000001A /* ZNScreenNook.swift */; };
+		R1000000000000000000001B /* ZNScreenSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000001B /* ZNScreenSettings.swift */; };
+		R1000000000000000000001C /* ZNScreenAbout.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000001C /* ZNScreenAbout.swift */; };
+		R1000000000000000000001D /* ZNScreenPrivacy.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000001D /* ZNScreenPrivacy.swift */; };
+		R1000000000000000000001E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000001E /* Assets.xcassets */; };
+		R1000000000000000000001F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000001F /* LaunchScreen.storyboard */; };
+		R1000000000000000000001H /* ZNChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000001H /* ZNChrome.swift */; };
+		R1000000000000000000001I /* ZNOnboarding.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000001I /* ZNOnboarding.swift */; };
+		W1000050BF /* ZwouftNussReviewDemoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2000050FR /* ZwouftNussReviewDemoTests.swift */; };
+		W1000051BF /* ReviewDemoRecordSignals.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2000051FR /* ReviewDemoRecordSignals.swift */; };
+		ZNNEWBF00000000000000001 /* RoomScale6195PacketCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = ZNNEWFR00000000000000001 /* RoomScale6195PacketCodec.swift */; };
+		ZNNEWBF00000000000000002 /* RoomScale6195HubClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = ZNNEWFR00000000000000002 /* RoomScale6195HubClient.swift */; };
+		ZNNEWBF00000000000000003 /* RoomScale6195HubBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = ZNNEWFR00000000000000003 /* RoomScale6195HubBridge.swift */; };
+		ZNNEWBF00000000000000004 /* RoomScale6195PortalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ZNNEWFR00000000000000004 /* RoomScale6195PortalView.swift */; };
+		ZNNEWBF00000000000000005 /* ZNRoomCloudService.swift in Sources */ = {isa = PBXBuildFile; fileRef = ZNNEWFR00000000000000005 /* ZNRoomCloudService.swift */; };
+		ZNNEWBF00000000000000006 /* ZNScreenPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = ZNNEWFR00000000000000006 /* ZNScreenPlanner.swift */; };
+		ZNNEWBF00000000000000007 /* ZNSightlineBench.swift in Sources */ = {isa = PBXBuildFile; fileRef = ZNNEWFR00000000000000007 /* ZNSightlineBench.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		R20000000000000000000001 /* ZwouftNussApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZwouftNussApp.swift; sourceTree = "<group>"; };
+		R20000000000000000000002 /* ZNAppIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNAppIdentity.swift; sourceTree = "<group>"; };
+		R20000000000000000000003 /* ZNAppLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNAppLinks.swift; sourceTree = "<group>"; };
+		R20000000000000000000004 /* ZNAppLocale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNAppLocale.swift; sourceTree = "<group>"; };
+		R20000000000000000000005 /* ZNPieceCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNPieceCategory.swift; sourceTree = "<group>"; };
+		R20000000000000000000006 /* ZNAppPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNAppPreferences.swift; sourceTree = "<group>"; };
+		R20000000000000000000007 /* ZNPersistenceController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNPersistenceController.swift; sourceTree = "<group>"; };
+		R20000000000000000000008 /* ZNRoomEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNRoomEntity.swift; sourceTree = "<group>"; };
+		R20000000000000000000009 /* ZNPieceEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNPieceEntity.swift; sourceTree = "<group>"; };
+		R2000000000000000000000A /* ZNMeasureFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNMeasureFormat.swift; sourceTree = "<group>"; };
+		R2000000000000000000000D /* ZNPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNPalette.swift; sourceTree = "<group>"; };
+		R2000000000000000000000E /* ZNDecorations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNDecorations.swift; sourceTree = "<group>"; };
+		R2000000000000000000000F /* ZNPageBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNPageBackground.swift; sourceTree = "<group>"; };
+		R20000000000000000000010 /* ZNLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNLayout.swift; sourceTree = "<group>"; };
+		R20000000000000000000011 /* ZNShellRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNShellRoot.swift; sourceTree = "<group>"; };
+		R20000000000000000000012 /* ZNShellTabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNShellTabs.swift; sourceTree = "<group>"; };
+		R20000000000000000000013 /* ZNScreenHearth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenHearth.swift; sourceTree = "<group>"; };
+		R20000000000000000000014 /* ZNScreenPiecesList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenPiecesList.swift; sourceTree = "<group>"; };
+		R20000000000000000000015 /* ZNScreenPieceForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenPieceForm.swift; sourceTree = "<group>"; };
+		R20000000000000000000016 /* ZNScreenPieceDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenPieceDetail.swift; sourceTree = "<group>"; };
+		R20000000000000000000017 /* ZNScreenRoomsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenRoomsList.swift; sourceTree = "<group>"; };
+		R20000000000000000000018 /* ZNScreenRoomForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenRoomForm.swift; sourceTree = "<group>"; };
+		R20000000000000000000019 /* ZNScreenRoomDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenRoomDetail.swift; sourceTree = "<group>"; };
+		R2000000000000000000001A /* ZNScreenNook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenNook.swift; sourceTree = "<group>"; };
+		R2000000000000000000001B /* ZNScreenSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenSettings.swift; sourceTree = "<group>"; };
+		R2000000000000000000001C /* ZNScreenAbout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenAbout.swift; sourceTree = "<group>"; };
+		R2000000000000000000001D /* ZNScreenPrivacy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenPrivacy.swift; sourceTree = "<group>"; };
+		R2000000000000000000001E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		R2000000000000000000001F /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		R2000000000000000000001H /* ZNChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNChrome.swift; sourceTree = "<group>"; };
+		R2000000000000000000001I /* ZNOnboarding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNOnboarding.swift; sourceTree = "<group>"; };
+		R20000000000000000000020 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		R20000000000000000000021 /* ZwouftNuss.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ZwouftNuss.entitlements; sourceTree = "<group>"; };
+		R30000000000000000000001 /* ZwouftNuss.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZwouftNuss.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		W2000050FR /* ZwouftNussReviewDemoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZwouftNussReviewDemoTests.swift; sourceTree = "<group>"; };
+		W2000051FR /* ReviewDemoRecordSignals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewDemoRecordSignals.swift; sourceTree = "<group>"; };
+		W3000050PROD /* ZwouftNussUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ZwouftNussUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		ZNNEWFR00000000000000001 /* RoomScale6195PacketCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomScale6195PacketCodec.swift; sourceTree = "<group>"; };
+		ZNNEWFR00000000000000002 /* RoomScale6195HubClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomScale6195HubClient.swift; sourceTree = "<group>"; };
+		ZNNEWFR00000000000000003 /* RoomScale6195HubBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomScale6195HubBridge.swift; sourceTree = "<group>"; };
+		ZNNEWFR00000000000000004 /* RoomScale6195PortalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomScale6195PortalView.swift; sourceTree = "<group>"; };
+		ZNNEWFR00000000000000005 /* ZNRoomCloudService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNRoomCloudService.swift; sourceTree = "<group>"; };
+		ZNNEWFR00000000000000006 /* ZNScreenPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenPlanner.swift; sourceTree = "<group>"; };
+		ZNNEWFR00000000000000007 /* ZNSightlineBench.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNSightlineBench.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		R40000000000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		W4000050FW /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXContainerItemProxy section */
+		W9000050PRX /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = R90000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = R60000000000000000000001;
+			remoteInfo = ZwouftNuss;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXGroup section */
+		R50000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				R50000000000000000000002 /* ZwouftNuss */,
+				W5000050GRP /* ZwouftNussUITests */,
+				R50000000000000000000003 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		R50000000000000000000002 /* ZwouftNuss */ = {
+			isa = PBXGroup;
+			children = (
+				R20000000000000000000001 /* ZwouftNussApp.swift */,
+				R50000000000000000000004 /* Constants */,
+				R50000000000000000000005 /* Models */,
+				R50000000000000000000006 /* Persistence */,
+				R50000000000000000000007 /* Services */,
+				R50000000000000000000008 /* Theme */,
+				R50000000000000000000009 /* Views */,
+				R5000000000000000000000A /* Resources */,
+				R2000000000000000000001E /* Assets.xcassets */,
+				R20000000000000000000020 /* Info.plist */,
+				R20000000000000000000021 /* ZwouftNuss.entitlements */,
+			);
+			path = ZwouftNuss;
+			sourceTree = "<group>";
+		};
+		R50000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				R30000000000000000000001 /* ZwouftNuss.app */,
+				W3000050PROD /* ZwouftNussUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		W5000050GRP /* ZwouftNussUITests */ = {
+			isa = PBXGroup;
+			children = (
+				W2000050FR /* ZwouftNussReviewDemoTests.swift */,
+				W2000051FR /* ReviewDemoRecordSignals.swift */,
+			);
+			path = ZwouftNussUITests;
+			sourceTree = "<group>";
+		};
+		R50000000000000000000004 /* Constants */ = {
+			isa = PBXGroup;
+			children = (
+				R20000000000000000000002 /* ZNAppIdentity.swift */,
+				R20000000000000000000003 /* ZNAppLinks.swift */,
+				R20000000000000000000004 /* ZNAppLocale.swift */,
+			);
+			path = Constants;
+			sourceTree = "<group>";
+		};
+		R50000000000000000000005 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				R20000000000000000000005 /* ZNPieceCategory.swift */,
+				R20000000000000000000006 /* ZNAppPreferences.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		R50000000000000000000006 /* Persistence */ = {
+			isa = PBXGroup;
+			children = (
+				R20000000000000000000007 /* ZNPersistenceController.swift */,
+				R20000000000000000000008 /* ZNRoomEntity.swift */,
+				R20000000000000000000009 /* ZNPieceEntity.swift */,
+			);
+			path = Persistence;
+			sourceTree = "<group>";
+		};
+		R50000000000000000000007 /* Services */ = {
+			isa = PBXGroup;
+			children = (
+				R2000000000000000000000A /* ZNMeasureFormat.swift */,
+				ZNNEWFR00000000000000001 /* RoomScale6195PacketCodec.swift */,
+				ZNNEWFR00000000000000002 /* RoomScale6195HubClient.swift */,
+				ZNNEWFR00000000000000003 /* RoomScale6195HubBridge.swift */,
+				ZNNEWFR00000000000000004 /* RoomScale6195PortalView.swift */,
+				ZNNEWFR00000000000000005 /* ZNRoomCloudService.swift */,
+			);
+			path = Services;
+			sourceTree = "<group>";
+		};
+		R50000000000000000000008 /* Theme */ = {
+			isa = PBXGroup;
+			children = (
+				R2000000000000000000000D /* ZNPalette.swift */,
+				R2000000000000000000000E /* ZNDecorations.swift */,
+				R2000000000000000000000F /* ZNPageBackground.swift */,
+				R20000000000000000000010 /* ZNLayout.swift */,
+				R2000000000000000000001H /* ZNChrome.swift */,
+				R2000000000000000000001I /* ZNOnboarding.swift */,
+			);
+			path = Theme;
+			sourceTree = "<group>";
+		};
+		R50000000000000000000009 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				R20000000000000000000011 /* ZNShellRoot.swift */,
+				R20000000000000000000012 /* ZNShellTabs.swift */,
+				R20000000000000000000013 /* ZNScreenHearth.swift */,
+				R20000000000000000000014 /* ZNScreenPiecesList.swift */,
+				R20000000000000000000015 /* ZNScreenPieceForm.swift */,
+				R20000000000000000000016 /* ZNScreenPieceDetail.swift */,
+				R20000000000000000000017 /* ZNScreenRoomsList.swift */,
+				R20000000000000000000018 /* ZNScreenRoomForm.swift */,
+				R20000000000000000000019 /* ZNScreenRoomDetail.swift */,
+				R2000000000000000000001A /* ZNScreenNook.swift */,
+				R2000000000000000000001B /* ZNScreenSettings.swift */,
+				R2000000000000000000001C /* ZNScreenAbout.swift */,
+				R2000000000000000000001D /* ZNScreenPrivacy.swift */,
+				ZNNEWFR00000000000000006 /* ZNScreenPlanner.swift */,
+				ZNNEWFR00000000000000007 /* ZNSightlineBench.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		R5000000000000000000000A /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				R2000000000000000000001F /* LaunchScreen.storyboard */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		R60000000000000000000001 /* ZwouftNuss */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = R80000000000000000000003 /* Build configuration list for PBXNativeTarget "ZwouftNuss" */;
+			buildPhases = (
+				R70000000000000000000001 /* Sources */,
+				R40000000000000000000001 /* Frameworks */,
+				R70000000000000000000002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ZwouftNuss;
+			productName = ZwouftNuss;
+			productReference = R30000000000000000000001 /* ZwouftNuss.app */;
+			productType = "com.apple.product-type.application";
+		};
+		W6000050TGT /* ZwouftNussUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = W8000050TCL /* Build configuration list for PBXNativeTarget "ZwouftNussUITests" */;
+			buildPhases = (
+				W7000050SRC /* Sources */,
+				W4000050FW /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				W9000050DEP /* PBXTargetDependency */,
+			);
+			name = ZwouftNussUITests;
+			productName = ZwouftNussUITests;
+			productReference = W3000050PROD /* ZwouftNussUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		R90000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1500;
+				LastUpgradeCheck = 1500;
+				TargetAttributes = {
+					R60000000000000000000001 = {
+						CreatedOnToolsVersion = 15.0;
+					};
+					W6000050TGT = {
+						CreatedOnToolsVersion = 15.0;
+						TestTargetID = R60000000000000000000001;
+					};
+				};
+			};
+			buildConfigurationList = R80000000000000000000001 /* Build configuration list for PBXProject "ZwouftNuss" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = R50000000000000000000001;
+			productRefGroup = R50000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				R60000000000000000000001 /* ZwouftNuss */,
+				W6000050TGT /* ZwouftNussUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXTargetDependency section */
+		W9000050DEP /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = R60000000000000000000001 /* ZwouftNuss */;
+			targetProxy = W9000050PRX /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin PBXResourcesBuildPhase section */
+		R70000000000000000000002 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				R1000000000000000000001E /* Assets.xcassets in Resources */,
+				R1000000000000000000001F /* LaunchScreen.storyboard in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		R70000000000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				R10000000000000000000001 /* ZwouftNussApp.swift in Sources */,
+				R10000000000000000000002 /* ZNAppIdentity.swift in Sources */,
+				R10000000000000000000003 /* ZNAppLinks.swift in Sources */,
+				R10000000000000000000004 /* ZNAppLocale.swift in Sources */,
+				R10000000000000000000005 /* ZNPieceCategory.swift in Sources */,
+				R10000000000000000000006 /* ZNAppPreferences.swift in Sources */,
+				R10000000000000000000007 /* ZNPersistenceController.swift in Sources */,
+				R10000000000000000000008 /* ZNRoomEntity.swift in Sources */,
+				R10000000000000000000009 /* ZNPieceEntity.swift in Sources */,
+				R1000000000000000000000A /* ZNMeasureFormat.swift in Sources */,
+				ZNNEWBF00000000000000001 /* RoomScale6195PacketCodec.swift in Sources */,
+				ZNNEWBF00000000000000002 /* RoomScale6195HubClient.swift in Sources */,
+				ZNNEWBF00000000000000003 /* RoomScale6195HubBridge.swift in Sources */,
+				ZNNEWBF00000000000000004 /* RoomScale6195PortalView.swift in Sources */,
+				ZNNEWBF00000000000000005 /* ZNRoomCloudService.swift in Sources */,
+				ZNNEWBF00000000000000006 /* ZNScreenPlanner.swift in Sources */,
+				ZNNEWBF00000000000000007 /* ZNSightlineBench.swift in Sources */,
+				R1000000000000000000000D /* ZNPalette.swift in Sources */,
+				R1000000000000000000000E /* ZNDecorations.swift in Sources */,
+				R1000000000000000000000F /* ZNPageBackground.swift in Sources */,
+				R10000000000000000000010 /* ZNLayout.swift in Sources */,
+				R1000000000000000000001H /* ZNChrome.swift in Sources */,
+				R1000000000000000000001I /* ZNOnboarding.swift in Sources */,
+				R10000000000000000000011 /* ZNShellRoot.swift in Sources */,
+				R10000000000000000000012 /* ZNShellTabs.swift in Sources */,
+				R10000000000000000000013 /* ZNScreenHearth.swift in Sources */,
+				R10000000000000000000014 /* ZNScreenPiecesList.swift in Sources */,
+				R10000000000000000000015 /* ZNScreenPieceForm.swift in Sources */,
+				R10000000000000000000016 /* ZNScreenPieceDetail.swift in Sources */,
+				R10000000000000000000017 /* ZNScreenRoomsList.swift in Sources */,
+				R10000000000000000000018 /* ZNScreenRoomForm.swift in Sources */,
+				R10000000000000000000019 /* ZNScreenRoomDetail.swift in Sources */,
+				R1000000000000000000001A /* ZNScreenNook.swift in Sources */,
+				R1000000000000000000001B /* ZNScreenSettings.swift in Sources */,
+				R1000000000000000000001C /* ZNScreenAbout.swift in Sources */,
+				R1000000000000000000001D /* ZNScreenPrivacy.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		W7000050SRC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				W1000050BF /* ZwouftNussReviewDemoTests.swift in Sources */,
+				W1000051BF /* ReviewDemoRecordSignals.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		RA0000000000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		RA0000000000000000000002 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		RA0000000000000000000003 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APP_DISPLAY_NAME = ZwouftNuss;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = ZwouftNuss/ZwouftNuss.entitlements;
+				"CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]" = "YES";
+				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "../Shared/DebugSimulatorKeychain.entitlements";
+				"ENABLE_DEBUG_DYLIB[sdk=iphonesimulator*]" = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1.99.1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ZwouftNuss/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ZwouftNuss;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zwouftnuss.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		RA0000000000000000000004 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APP_DISPLAY_NAME = ZwouftNuss;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = ZwouftNuss/ZwouftNuss.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = "";
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = ZwouftNuss/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = ZwouftNuss;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zwouftnuss.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		WA0000505 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zwouftnuss.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = ZwouftNuss;
+			};
+			name = Debug;
+		};
+		WA0000506 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.zwouftnuss.app.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = ZwouftNuss;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		R80000000000000000000001 /* Build configuration list for PBXProject "ZwouftNuss" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				RA0000000000000000000001 /* Debug */,
+				RA0000000000000000000002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		R80000000000000000000003 /* Build configuration list for PBXNativeTarget "ZwouftNuss" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				RA0000000000000000000003 /* Debug */,
+				RA0000000000000000000004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		W8000050TCL /* Build configuration list for PBXNativeTarget "ZwouftNussUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				WA0000505 /* Debug */,
+				WA0000506 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = R90000000000000000000001 /* Project object */;
+}

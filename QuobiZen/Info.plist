@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>AdjustAppToken</key>
+	<string>PLACEHOLDER_ADJUST_APP_TOKEN</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Check page signature alignment and cover board squareness inside the Bindery Sight Bench reticle.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Sample fold-creasing crispness and spine tap levels during hand-sewn bindery inspection.</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>QuobiZen uses this identifier to measure app install campaigns and attribution. Choosing Ask App Not to Track will not limit any bookbinding notebook or studio features.</string>
+</dict>
+</plist>

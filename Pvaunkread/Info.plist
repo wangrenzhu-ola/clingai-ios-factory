@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>AdjustAppToken</key>
+	<string>cah7xsiqpxxc</string>
+	<key>NSCameraUsageDescription</key>
+	<string>Inspect fired ceramic rims and glaze surfaces through the live studio reticle inside Kiln Bench.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Measure acoustic ping decay when tapping bisque or stoneware vessels to detect hairline firing cracks.</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Pvaunkread uses this identifier to measure app install campaigns and attribution. Choosing Ask App Not to Track will not limit any pottery notebook or kiln features.</string>
+</dict>
+</plist>

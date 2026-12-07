@@ -1,0 +1,23 @@
+{
+  "build": "1.0 (1)",
+  "checked_on": "2026-12-04",
+  "enforce": false,
+  "checks": {
+    "demo_account": "n/a",
+    "live_backend": "todo",
+    "review_notes": "todo",
+    "screenshots_match_build": "todo",
+    "account_deletion_device_test": "n/a",
+    "privacy_labels_match_runtime": "pass",
+    "iap_reachable_by_reviewer": "n/a"
+  },
+  "notes": {
+    "demo_account": "QuobiZen A-surface does not create or require an account; all core bookbinding tools and Bindery Studio sheets work without login.",
+    "live_backend": "Pending quobizen.com domain registration, Worker deployment, and AdjustAppToken insertion.",
+    "review_notes": "Pending final review-copy.html generation after domain & AdjustAppToken are populated.",
+    "screenshots_match_build": "Pending iPhone 18 Pro + iPhone Duo screenshot capture from the verified build.",
+    "account_deletion_device_test": "No in-app account registration exists in QuobiZen; local notebook files can be erased in Manual -> Erase all books.",
+    "privacy_labels_match_runtime": "PrivacyInfo.xcprivacy matches runtime: NSPrivacyTracking=true (app.adjust.com), DeviceID/AdvertisingData for Adjust attribution, OtherUserContent for optional cloud snapshot, UserDefaults CA92.1.",
+    "iap_reachable_by_reviewer": "No In-App Purchases enabled in QuobiZen."
+  }
+}

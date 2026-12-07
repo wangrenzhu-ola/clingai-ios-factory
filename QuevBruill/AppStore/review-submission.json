@@ -1,0 +1,18 @@
+{
+  "schema_version": "review-submission.v1",
+  "copy": {
+    "name": "QuevBruill",
+    "subtitle": "Chart Tempo & Capo Notebook",
+    "promotional_text": "Time written song charts, measure live tap-tempo BPM, transpose capo chord shapes, and filter setlists offline.",
+    "description": "QuevBruill is a compact practice notebook for musicians and ensemble players. Save song tempos, time signatures, bar counts, and repeat structures to calculate exact chart runtimes. Use the Studio tab to tap live BPM pulses, transpose guitar capo shapes across keys, and copy filtered setlist summaries.",
+    "keywords": "tempo,bpm,metronome,capo,setlist,chart,bars,music,practice,rehearsal",
+    "copyright": "2026 QuevBruill Studio",
+    "review_notes": "Open Studio (Tempo & Capo) to measure live tap-tempo BPM, transpose capo chord shapes, or tap Start Stand View / Start Acoustic Monitor for optional camera lighting and microphone dBFS metering; permissions prompt only when tapped. No sign-in is required and no attribution SDK is included. Tune charts stay locally on device. Optional practice guides connect to https://quevbruill-studio.juvymark1.workers.dev."
+  },
+  "checks": {
+    "privacy_url": "https://quevbruill-studio.juvymark1.workers.dev/privacy",
+    "support_url": "https://quevbruill-studio.juvymark1.workers.dev/support",
+    "terms_url": "https://quevbruill-studio.juvymark1.workers.dev/terms",
+    "login_required": false
+  }
+}
