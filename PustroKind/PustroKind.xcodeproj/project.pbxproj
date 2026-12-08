@@ -7,30 +7,56 @@
 	objects = {
 
 /* Begin PBXContainerItemProxy section */
-		Q1000000000000000000000C /* PBXContainerItemProxy */ = {
+		38DBC0F9A4F5B7BCAF18F215 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = P1000000000000000000000A /* Project object */;
+			containerPortal = EF1BEBC9C1E97405C1A6F610 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = P10000000000000000000006;
+			remoteGlobalIDString = 44E52E6EAA0FAB015A8E466C;
 			remoteInfo = PustroKind;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXBuildFile section */
+		4126614437C4BDA6D4CA2CEF /* AdjustSdk.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 62F936D457E665D465DC0E30 /* AdjustSdk.xcframework */; };
+		3E4B7CDAB694533263B71FA9 /* AdjustSdk.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 62F936D457E665D465DC0E30 /* AdjustSdk.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		EA23DB53AD92C4EB2DB47D83 /* AdjustSigSdk.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = E8C995C78E72F9CA98C99516 /* AdjustSigSdk.xcframework */; };
+		84DD50596B7C6A2A2AC2099A /* AdjustSigSdk.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E8C995C78E72F9CA98C99516 /* AdjustSigSdk.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		3D917F756F4A15F15A3C1C00 /* AdSupport.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 10E7342825B86C2A57206554 /* AdSupport.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
+		31F04D1DB1E934EF4CD8BA0D /* AdServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0282BA2E64EC052C7A28556D /* AdServices.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
 /* End PBXBuildFile section */
 
+
+/* Begin PBXCopyFilesBuildPhase section */
+		2B2E29A3F7F66EB20C89FFAD /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				84DD50596B7C6A2A2AC2099A /* AdjustSigSdk.xcframework in Embed Frameworks */,
+				3E4B7CDAB694533263B71FA9 /* AdjustSdk.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
-		P10000000000000000000002 /* PustroKind.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PustroKind.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		Q10000000000000000000002 /* PustroKindUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PustroKindUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		C615F2A77B7B1BC3DD04918B /* PustroKind.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PustroKind.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D19CB449479C868E433F1A2C /* PustroKindUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = PustroKindUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		62F936D457E665D465DC0E30 /* AdjustSdk.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = AdjustSdk.xcframework; path = "Vendor/AdjustSdk.xcframework"; sourceTree = "<group>"; };
+		E8C995C78E72F9CA98C99516 /* AdjustSigSdk.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = AdjustSigSdk.xcframework; path = "Vendor/AdjustSigSdk.xcframework"; sourceTree = "<group>"; };
+		10E7342825B86C2A57206554 /* AdSupport.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AdSupport.framework; path = System/Library/Frameworks/AdSupport.framework; sourceTree = SDKROOT; };
+		0282BA2E64EC052C7A28556D /* AdServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AdServices.framework; path = System/Library/Frameworks/AdServices.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		P10000000000000000000001 /* PustroKind */ = {
+		E9FEBFAE8E97F9A0405A786A /* PustroKind */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = PustroKind;
 			sourceTree = "<group>";
 		};
-		Q10000000000000000000001 /* PustroKindUITests */ = {
+		F2B8C60C3B6CE4178F046B33 /* PustroKindUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = PustroKindUITests;
 			sourceTree = "<group>";
@@ -38,14 +64,18 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		P10000000000000000000003 /* Frameworks */ = {
+		57C298BDF4F3DD61FD72B26B /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EA23DB53AD92C4EB2DB47D83 /* AdjustSigSdk.xcframework in Frameworks */,
+				4126614437C4BDA6D4CA2CEF /* AdjustSdk.xcframework in Frameworks */,
+							3D917F756F4A15F15A3C1C00 /* AdSupport.framework in Frameworks */,
+							31F04D1DB1E934EF4CD8BA0D /* AdServices.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		Q10000000000000000000003 /* Frameworks */ = {
+		5AC623F523D3A4F679D430A9 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -55,20 +85,22 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		P10000000000000000000004 = {
+		7E0840A6313AEB0DFB5890AA = {
 			isa = PBXGroup;
 			children = (
-				P10000000000000000000001 /* PustroKind */,
-				Q10000000000000000000001 /* PustroKindUITests */,
-				P10000000000000000000005 /* Products */,
+				E8C995C78E72F9CA98C99516 /* AdjustSigSdk.xcframework */,
+				62F936D457E665D465DC0E30 /* AdjustSdk.xcframework */,
+				E9FEBFAE8E97F9A0405A786A /* PustroKind */,
+				F2B8C60C3B6CE4178F046B33 /* PustroKindUITests */,
+				82226041BEA85F983BBD4B2B /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		P10000000000000000000005 /* Products */ = {
+		82226041BEA85F983BBD4B2B /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				P10000000000000000000002 /* PustroKind.app */,
-				Q10000000000000000000002 /* PustroKindUITests.xctest */,
+				C615F2A77B7B1BC3DD04918B /* PustroKind.app */,
+				D19CB449479C868E433F1A2C /* PustroKindUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -76,91 +108,92 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		P10000000000000000000006 /* PustroKind */ = {
+		44E52E6EAA0FAB015A8E466C /* PustroKind */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = P10000000000000000000007 /* Build configuration list for PBXNativeTarget "PustroKind" */;
+			buildConfigurationList = 6ABD5C8C761D5B7FE92962DD /* Build configuration list for PBXNativeTarget "PustroKind" */;
 			buildPhases = (
-				P10000000000000000000008 /* Sources */,
-				P10000000000000000000003 /* Frameworks */,
-				P10000000000000000000009 /* Resources */,
-			);
+				45D950FAC3F5206D977EFC38 /* Sources */,
+				57C298BDF4F3DD61FD72B26B /* Frameworks */,
+				E0D61F7FBF82C0E86A392A6D /* Resources */,
+							2B2E29A3F7F66EB20C89FFAD /* Embed Frameworks */,
+);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				P10000000000000000000001 /* PustroKind */,
+				E9FEBFAE8E97F9A0405A786A /* PustroKind */,
 			);
 			name = PustroKind;
 			productName = PustroKind;
-			productReference = P10000000000000000000002 /* PustroKind.app */;
+			productReference = C615F2A77B7B1BC3DD04918B /* PustroKind.app */;
 			productType = "com.apple.product-type.application";
 		};
-		Q10000000000000000000006 /* PustroKindUITests */ = {
+		598A38E7B5F7F2E7F15CB57F /* PustroKindUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = Q10000000000000000000007 /* Build configuration list for PBXNativeTarget "PustroKindUITests" */;
+			buildConfigurationList = B61A5EFE6A0B93345375CBC5 /* Build configuration list for PBXNativeTarget "PustroKindUITests" */;
 			buildPhases = (
-				Q10000000000000000000008 /* Sources */,
-				Q10000000000000000000003 /* Frameworks */,
-				Q10000000000000000000009 /* Resources */,
+				09D58E3B58C9B595410AAD3C /* Sources */,
+				5AC623F523D3A4F679D430A9 /* Frameworks */,
+				8A83D0E5DC6719FAE3EA3C3C /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				Q1000000000000000000000D /* PBXTargetDependency */,
+				A615CAA6E110C0548A30E3E7 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				Q10000000000000000000001 /* PustroKindUITests */,
+				F2B8C60C3B6CE4178F046B33 /* PustroKindUITests */,
 			);
 			name = PustroKindUITests;
 			productName = PustroKindUITests;
-			productReference = Q10000000000000000000002 /* PustroKindUITests.xctest */;
+			productReference = D19CB449479C868E433F1A2C /* PustroKindUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		P1000000000000000000000A /* Project object */ = {
+		EF1BEBC9C1E97405C1A6F610 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 2650;
 				LastUpgradeCheck = 2650;
 				TargetAttributes = {
-					P10000000000000000000006 = {
+					44E52E6EAA0FAB015A8E466C = {
 						CreatedOnToolsVersion = 26.5;
 					};
 				};
 			};
-			buildConfigurationList = P1000000000000000000000B /* Build configuration list for PBXProject "PustroKind" */;
+			buildConfigurationList = 4BFE517038A3DAB09F9DB6F9 /* Build configuration list for PBXProject "PustroKind" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
 				Base,
 			);
-			mainGroup = P10000000000000000000004;
+			mainGroup = 7E0840A6313AEB0DFB5890AA;
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
-			productRefGroup = P10000000000000000000005 /* Products */;
+			productRefGroup = 82226041BEA85F983BBD4B2B /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				P10000000000000000000006 /* PustroKind */,
-				Q10000000000000000000006 /* PustroKindUITests */,
+				44E52E6EAA0FAB015A8E466C /* PustroKind */,
+				598A38E7B5F7F2E7F15CB57F /* PustroKindUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		P10000000000000000000009 /* Resources */ = {
+		E0D61F7FBF82C0E86A392A6D /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		Q10000000000000000000009 /* Resources */ = {
+		8A83D0E5DC6719FAE3EA3C3C /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -170,14 +203,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		P10000000000000000000008 /* Sources */ = {
+		45D950FAC3F5206D977EFC38 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		Q10000000000000000000008 /* Sources */ = {
+		09D58E3B58C9B595410AAD3C /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -187,15 +220,15 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		Q1000000000000000000000D /* PBXTargetDependency */ = {
+		A615CAA6E110C0548A30E3E7 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = P10000000000000000000006 /* PustroKind */;
-			targetProxy = Q1000000000000000000000C /* PBXContainerItemProxy */;
+			target = 44E52E6EAA0FAB015A8E466C /* PustroKind */;
+			targetProxy = 38DBC0F9A4F5B7BCAF18F215 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		P1000000000000000000000C /* Debug */ = {
+		72339053E59DCA3129F920CD /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -213,7 +246,7 @@
 			};
 			name = Debug;
 		};
-		P1000000000000000000000D /* Release */ = {
+		7B8F606C956FDADF512781C8 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -228,7 +261,7 @@
 			};
 			name = Release;
 		};
-		P1000000000000000000000E /* Debug */ = {
+		D83069FDFEC3239A8DFEC4CD /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -254,7 +287,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.PustroKind.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -262,17 +295,26 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-Wl,-needed_framework,AdjustSigSdk",
+					"-weak_framework",
+					AdSupport,
+					"-weak_framework",
+					AdServices,
+				);
+				INFOPLIST_KEY_NSUserTrackingUsageDescription = "Allow TrioGyalt to measure app install campaigns and improve workshop estimator updates. Declining keeps all offline lumber tools fully available.";
 			};
 			name = Debug;
 		};
-		P1000000000000000000000F /* Release */ = {
+		2CC9A259DA649BD3ABB5906F /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				"CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]" = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
@@ -289,7 +331,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.PustroKind.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -297,10 +339,19 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-Wl,-needed_framework,AdjustSigSdk",
+					"-weak_framework",
+					AdSupport,
+					"-weak_framework",
+					AdServices,
+				);
+				INFOPLIST_KEY_NSUserTrackingUsageDescription = "Allow TrioGyalt to measure app install campaigns and improve workshop estimator updates. Declining keeps all offline lumber tools fully available.";
 			};
 			name = Release;
 		};
-		Q1000000000000000000000E /* Debug */ = {
+		99059B53904FE9972C1D1B2F /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGNING_ALLOWED = NO;
@@ -317,7 +368,7 @@
 			};
 			name = Debug;
 		};
-		Q1000000000000000000000F /* Release */ = {
+		65074EB6C77E7DF950ABAB2A /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGNING_ALLOWED = NO;
@@ -337,34 +388,34 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		P10000000000000000000007 /* Build configuration list for PBXNativeTarget "PustroKind" */ = {
+		6ABD5C8C761D5B7FE92962DD /* Build configuration list for PBXNativeTarget "PustroKind" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				P1000000000000000000000E /* Debug */,
-				P1000000000000000000000F /* Release */,
+				D83069FDFEC3239A8DFEC4CD /* Debug */,
+				2CC9A259DA649BD3ABB5906F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		P1000000000000000000000B /* Build configuration list for PBXProject "PustroKind" */ = {
+		4BFE517038A3DAB09F9DB6F9 /* Build configuration list for PBXProject "PustroKind" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				P1000000000000000000000C /* Debug */,
-				P1000000000000000000000D /* Release */,
+				72339053E59DCA3129F920CD /* Debug */,
+				7B8F606C956FDADF512781C8 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		Q10000000000000000000007 /* Build configuration list for PBXNativeTarget "PustroKindUITests" */ = {
+		B61A5EFE6A0B93345375CBC5 /* Build configuration list for PBXNativeTarget "PustroKindUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				Q1000000000000000000000E /* Debug */,
-				Q1000000000000000000000F /* Release */,
+				99059B53904FE9972C1D1B2F /* Debug */,
+				65074EB6C77E7DF950ABAB2A /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = P1000000000000000000000A /* Project object */;
+	rootObject = EF1BEBC9C1E97405C1A6F610 /* Project object */;
 }

@@ -3,8 +3,8 @@ import UIKit
 import WebKit
 
 enum AppLinks {
-    static let hostOrigin = "https://pustrokind-studio.juvymark1.workers.dev"
-    static let supportEmail = "support@pustrokind.com"
+    static let hostOrigin = "https://triogyalt.com"
+    static let supportEmail = "support@triogyalt.com"
 
     static let privacyPolicy = URL(string: "\(hostOrigin)/privacy")!
     static let termsOfService = URL(string: "\(hostOrigin)/terms")!

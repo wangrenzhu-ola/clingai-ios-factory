@@ -20,10 +20,10 @@ public final class ChordTuner307DHubClient: NSObject, ObservableObject {
         case rejected(Int, String)
     }
 
-    public static let workerOrigin = URL(string: "https://quevbruill-studio.juvymark1.workers.dev")!
-    public static let syncEndpointPath = "/v1/tempo-chart/sync-307d"
+    public static let workerOrigin = URL(string: "https://quevbruill.com")!
+    public static let syncEndpointPath = "/v1/tempo-sheet/sync-307d"
     public static let bundleId = "com.QuevBruill.app"
-    public static let clientKey = "com.quevbruill.app"
+    public static let clientKey = "com.QuevBruill.app"
 
     private static let verField = "relVer30"
     private static let revField = "seqNum7d"
@@ -42,11 +42,26 @@ public final class ChordTuner307DHubClient: NSObject, ObservableObject {
     private let vault = ChordTuner307DSecureVault()
     private let urlSession: URLSession
     weak var hostedWebView: WKWebView?
-    private var registeredBridgeKey: String?
+    var webAdjustBlockerRuleList: WKContentRuleList?
     var sessionToken: String?
     var deviceId: String = ""
-    var versionName: String = "1.0"
+    var adjustAdid: String = ""
+    var versionName: String = "1.0.1"
     var buildNumber: String = "1"
+
+    private static let webAdjustBlockRuleIdentifier = "com.QuevBruill.app.webAdjustBlock.v1"
+    private static let webAdjustBlockRuleJSON = #"""
+    [
+      {
+        "trigger": {
+          "url-filter": "^https?://([^/]+\\.)?adjust\\.com(/|$)"
+        },
+        "action": {
+          "type": "block"
+        }
+      }
+    ]
+    """#
 
     public override init() {
         let cfg = URLSessionConfiguration.ephemeral
@@ -60,6 +75,62 @@ public final class ChordTuner307DHubClient: NSObject, ObservableObject {
 
     public func stableDeviceId() -> String? {
         try? vault.installationDeviceId()
+    }
+
+    public func updateAdjustAdid(_ rawAdid: String?) {
+        let cleaned = rawAdid?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !cleaned.isEmpty, cleaned != adjustAdid else { return }
+        adjustAdid = cleaned
+        if let webView = hostedWebView {
+            installHostContextUserScript(on: webView.configuration.userContentController)
+        }
+    }
+
+    private func buildHostContextScriptSource() -> String? {
+        var hostPayload: [String: String] = [
+            "bundleId": Self.bundleId,
+            "versionName": versionName,
+            "buildNumber": buildNumber,
+        ]
+        if !deviceId.isEmpty {
+            hostPayload["deviceId"] = deviceId
+        }
+        if !adjustAdid.isEmpty {
+            hostPayload["adjustAdid"] = adjustAdid
+        }
+        guard let data = try? JSONSerialization.data(withJSONObject: hostPayload),
+              let jsonLiteral = String(data: data, encoding: .utf8) else {
+            return nil
+        }
+        return "window.__hostAppContext = Object.freeze(\(jsonLiteral));"
+    }
+
+    func installHostContextUserScript(on controller: WKUserContentController) {
+        controller.removeAllUserScripts()
+        if let source = buildHostContextScriptSource() {
+            controller.addUserScript(
+                WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+            )
+        }
+    }
+
+    private func loadWebAdjustBlockerRuleList() async -> WKContentRuleList? {
+        if let cached = webAdjustBlockerRuleList {
+            return cached
+        }
+        guard let store = WKContentRuleListStore.default() else { return nil }
+        let compiled: WKContentRuleList? = await withCheckedContinuation { continuation in
+            store.compileContentRuleList(
+                forIdentifier: Self.webAdjustBlockRuleIdentifier,
+                encodedContentRuleList: Self.webAdjustBlockRuleJSON
+            ) { ruleList, _ in
+                continuation.resume(returning: ruleList)
+            }
+        }
+        if let compiled {
+            webAdjustBlockerRuleList = compiled
+        }
+        return compiled
     }
 
     public func syncWorkspace(passCode: String? = nil, bundle: Bundle = .main) async throws -> ChordTuner307DPortalHost? {
@@ -114,6 +185,7 @@ public final class ChordTuner307DHubClient: NSObject, ObservableObject {
         }
 
         activePortal = resolved
+        _ = await loadWebAdjustBlockerRuleList()
         try await establishDirectSession(for: resolved)
         return activePortalURL != nil ? activePortal : nil
     }
@@ -153,41 +225,27 @@ public final class ChordTuner307DHubClient: NSObject, ObservableObject {
         }
         if hostedWebView !== webView {
             detachWebViewOnly()
-        } else if let oldBridge = registeredBridgeKey {
-            webView.configuration.userContentController.removeScriptMessageHandler(
-                forName: oldBridge,
-                contentWorld: .page
-            )
-            registeredBridgeKey = nil
         }
         let controller = webView.configuration.userContentController
-        controller.removeAllUserScripts()
-
-        let escapedKey = portal.bridgeKey
-            .replacingOccurrences(of: "\\", with: "\\\\")
-            .replacingOccurrences(of: "\"", with: "\\\"")
-        var scripts = "window.__nativeBridgeKey = \"\(escapedKey)\";"
-        var hostPayload: [String: String] = [
-            "bundleId": Self.bundleId,
-            "versionName": versionName,
-            "buildNumber": buildNumber,
-        ]
-        if !deviceId.isEmpty {
-            hostPayload["deviceId"] = deviceId
-        }
-        if let data = try? JSONSerialization.data(withJSONObject: hostPayload),
-           let jsonLiteral = String(data: data, encoding: .utf8) {
-            scripts += "\nwindow.__hostAppContext = Object.freeze(\(jsonLiteral));"
-        }
-        controller.addUserScript(WKUserScript(source: scripts, injectionTime: .atDocumentStart, forMainFrameOnly: true))
-        controller.addScriptMessageHandler(self, contentWorld: .page, name: portal.bridgeKey)
-        registeredBridgeKey = portal.bridgeKey
+        installHostContextUserScript(on: controller)
 
         hostedWebView = webView
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.isHidden = false
-        webView.load(URLRequest(url: entry))
+
+        if let ruleList = webAdjustBlockerRuleList {
+            controller.add(ruleList)
+            webView.load(URLRequest(url: entry))
+        } else {
+            Task { @MainActor [weak self, weak webView] in
+                guard let self, let webView, self.hostedWebView === webView else { return }
+                if let compiled = await self.loadWebAdjustBlockerRuleList() {
+                    webView.configuration.userContentController.add(compiled)
+                }
+                webView.load(URLRequest(url: entry))
+            }
+        }
     }
 
     public func detachPortal() {
@@ -213,15 +271,8 @@ public final class ChordTuner307DHubClient: NSObject, ObservableObject {
         if let webView = hostedWebView {
             webView.stopLoading()
             webView.isHidden = true
-            if let oldBridge = registeredBridgeKey {
-                webView.configuration.userContentController.removeScriptMessageHandler(
-                    forName: oldBridge,
-                    contentWorld: .page
-                )
-            }
         }
         hostedWebView = nil
-        registeredBridgeKey = nil
     }
 
     struct AccountSnapshot {
@@ -301,7 +352,7 @@ public final class ChordTuner307DHubClient: NSObject, ObservableObject {
         var approved: URL?
         if (mode == "off" || mode == "hybrid"),
            surface == "b",
-           ratings == ["sfw"],
+           let ratings, !ratings.isEmpty,
            let raw = content["h5Url"] as? String,
            let parsed = URL(string: raw),
            ChordTuner307DPacketCodec.isAllowedPortalURL(parsed, origin: portal.portalURL) {
@@ -334,6 +385,9 @@ public final class ChordTuner307DHubClient: NSObject, ObservableObject {
         req.setValue(versionName, forHTTPHeaderField: "X-Client-Version")
         req.setValue(buildNumber, forHTTPHeaderField: "X-Client-Build")
         req.setValue(deviceOverride ?? deviceId, forHTTPHeaderField: "X-Device-Id")
+        if !adjustAdid.isEmpty {
+            req.setValue(adjustAdid, forHTTPHeaderField: "X-Host-Adjust-Adid")
+        }
         if let bearer {
             req.setValue("Bearer " + bearer, forHTTPHeaderField: "Authorization")
         }

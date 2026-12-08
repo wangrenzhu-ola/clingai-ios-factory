@@ -62,6 +62,7 @@ struct RoomScale6195PopupWebViewContainer: UIViewRepresentable {
 }
 
 struct RoomScale6195PortalView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @ObservedObject var hubClient: RoomScale6195HubClient
     var onClose: (() -> Void)?
 
@@ -84,7 +85,7 @@ struct RoomScale6195PortalView: View {
                         HStack(spacing: 4) {
                             Image(systemName: "chevron.backward")
                                 .accessibilityHidden(true)
-                            Text("Hearth")
+                            Text("Rooms")
                         }
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(.white)
@@ -105,6 +106,12 @@ struct RoomScale6195PortalView: View {
         .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .statusBar(hidden: false)
+        .task {
+            RoomScale6195TrackingConsentCoordinator.shared.requestIfNeeded(scenePhase: scenePhase)
+        }
+        .onChange(of: scenePhase) { newPhase in
+            RoomScale6195TrackingConsentCoordinator.shared.requestIfNeeded(scenePhase: newPhase)
+        }
         .sheet(isPresented: popupPresented) {
             if let popup = hubClient.popupWebView {
                 VStack(spacing: 0) {

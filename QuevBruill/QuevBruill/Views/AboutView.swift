@@ -8,9 +8,8 @@ struct AboutView: View {
         ) {
             SoftCard {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Version 1.0").font(.system(size: 17, weight: .semibold)).foregroundColor(AppColor.ink)
+                    Text("Version 1.0.1").font(.system(size: 17, weight: .semibold)).foregroundColor(AppColor.ink)
                     Text("Display name: QuevBruill").font(.system(size: 14)).foregroundColor(AppColor.inkSecondary)
-                    Text("Bundle ID: com.QuevBruill.app").font(.system(size: 13)).foregroundColor(AppColor.inkSecondary)
                 }
             }
             ManualBlock(
@@ -23,7 +22,7 @@ struct AboutView: View {
             )
             ManualBlock(
                 title: "Privacy in one paragraph",
-                text: "There is no account and no analytics. Tune names and numbers stay in Application Support/QuevBruill/tunes.json. The only network use is opening the privacy policy."
+                text: "Tune names, tempo settings, and chart notes stay locally on your device without requiring an account. Optional reference guides connect to quevbruill.com, and the Adjust SDK measures app install attribution subject to your iOS App Tracking Transparency choice."
             )
             AppLink(destination: PrivacyPolicyView()) {
                 SoftCard { SoftLinkLabel(title: "Read the privacy policy", detail: "Hosted policy page", symbol: "hand.raised") }

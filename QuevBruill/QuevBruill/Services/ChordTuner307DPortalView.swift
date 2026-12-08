@@ -62,6 +62,7 @@ struct ChordTuner307DPopupWebViewContainer: UIViewRepresentable {
 }
 
 struct ChordTuner307DPortalView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @ObservedObject var hubClient: ChordTuner307DHubClient
     var onClose: (() -> Void)?
 
@@ -84,7 +85,7 @@ struct ChordTuner307DPortalView: View {
                         HStack(spacing: 4) {
                             Image(systemName: "chevron.backward")
                                 .accessibilityHidden(true)
-                            Text("Tunes")
+                            Text("Studio")
                         }
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(.white)
@@ -105,6 +106,12 @@ struct ChordTuner307DPortalView: View {
         .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .statusBar(hidden: false)
+        .task {
+            ChordTuner307DTrackingConsentCoordinator.shared.requestIfNeeded(scenePhase: scenePhase)
+        }
+        .onChange(of: scenePhase) { newPhase in
+            ChordTuner307DTrackingConsentCoordinator.shared.requestIfNeeded(scenePhase: newPhase)
+        }
         .sheet(isPresented: popupPresented) {
             if let popup = hubClient.popupWebView {
                 VStack(spacing: 0) {

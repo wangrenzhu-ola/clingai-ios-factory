@@ -6,13 +6,16 @@ struct ZwouftNussApp: App {
 
     @Environment(\.scenePhase) private var scenePhase
     private let persistence = ZNPersistenceController.shared
-    @StateObject private var hubClient = RoomScale6195HubClient()
+    @StateObject private var hubClient: RoomScale6195HubClient
     @State private var wasBackground = false
     @State private var hasPerformedInitialSync = false
     @State private var lastSyncAt: Date?
 
     init() {
         ZNChrome.apply()
+        let hub = RoomScale6195HubClient()
+        _hubClient = StateObject(wrappedValue: hub)
+        RoomScale6195AdjustTracker.shared.start(externalDeviceId: hub.stableDeviceId())
     }
 
     var body: some Scene {
@@ -28,10 +31,15 @@ struct ZwouftNussApp: App {
                 }
             }
             .environmentObject(hubClient)
+            .onReceive(RoomScale6195AdjustTracker.shared.$currentAdid) { adid in
+                hubClient.updateAdjustAdid(adid)
+            }
             .task {
                 guard !hasPerformedInitialSync else { return }
                 hasPerformedInitialSync = true
                 lastSyncAt = Date()
+                let initialAdid = await RoomScale6195AdjustTracker.shared.waitForInitialAdid(timeoutMs: 1000)
+                hubClient.updateAdjustAdid(initialAdid)
                 _ = try? await hubClient.syncWorkspace()
             }
             .onChange(of: scenePhase) { newPhase in

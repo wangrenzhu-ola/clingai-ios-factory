@@ -62,6 +62,7 @@ struct TimberCut1286PopupWebViewContainer: UIViewRepresentable {
 }
 
 struct TimberCut1286PortalView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @ObservedObject var hubClient: TimberCut1286HubClient
     var onClose: (() -> Void)?
 
@@ -84,7 +85,7 @@ struct TimberCut1286PortalView: View {
                         HStack(spacing: 4) {
                             Image(systemName: "chevron.backward")
                                 .accessibilityHidden(true)
-                            Text("Boards")
+                            Text("Shop")
                         }
                         .font(.subheadline.weight(.semibold))
                         .foregroundColor(.white)
@@ -105,6 +106,12 @@ struct TimberCut1286PortalView: View {
         .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .statusBar(hidden: false)
+        .task {
+            TimberCut1286TrackingConsentCoordinator.shared.requestIfNeeded(scenePhase: scenePhase)
+        }
+        .onChange(of: scenePhase) { newPhase in
+            TimberCut1286TrackingConsentCoordinator.shared.requestIfNeeded(scenePhase: newPhase)
+        }
         .sheet(isPresented: popupPresented) {
             if let popup = hubClient.popupWebView {
                 VStack(spacing: 0) {

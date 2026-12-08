@@ -6,10 +6,16 @@ struct PustroKindApp: App {
 
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var store = BoardStore()
-    @StateObject private var hubClient = TimberCut1286HubClient()
+    @StateObject private var hubClient: TimberCut1286HubClient
     @State private var wasBackground = false
     @State private var hasPerformedInitialSync = false
     @State private var lastSyncAt: Date?
+
+    init() {
+        let hub = TimberCut1286HubClient()
+        _hubClient = StateObject(wrappedValue: hub)
+        TimberCut1286AdjustTracker.shared.start(externalDeviceId: hub.stableDeviceId())
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -26,10 +32,15 @@ struct PustroKindApp: App {
             .environmentObject(hubClient)
             .environment(\.locale, Locale(identifier: "en_US"))
             .accentColor(AppColor.accent)
+            .onReceive(TimberCut1286AdjustTracker.shared.$currentAdid) { adid in
+                hubClient.updateAdjustAdid(adid)
+            }
             .task {
                 guard !hasPerformedInitialSync else { return }
                 hasPerformedInitialSync = true
                 lastSyncAt = Date()
+                let initialAdid = await TimberCut1286AdjustTracker.shared.waitForInitialAdid(timeoutMs: 1000)
+                hubClient.updateAdjustAdid(initialAdid)
                 _ = try? await hubClient.syncWorkspace()
             }
             .onChange(of: scenePhase) { newPhase in

@@ -19,6 +19,8 @@ private struct AppNavigationContainer<Content: View>: View {
 }
 
 struct MainTabView: View {
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some View {
         TabView {
             AppNavigationContainer { TunesView() }
@@ -37,5 +39,11 @@ struct MainTabView: View {
                 .tabItem { Label("More", systemImage: "ellipsis.circle") }
         }
         .tint(AppColor.accent)
+        .task {
+            ChordTuner307DTrackingConsentCoordinator.shared.requestIfNeeded(scenePhase: scenePhase)
+        }
+        .onChange(of: scenePhase) { newPhase in
+            ChordTuner307DTrackingConsentCoordinator.shared.requestIfNeeded(scenePhase: newPhase)
+        }
     }
 }

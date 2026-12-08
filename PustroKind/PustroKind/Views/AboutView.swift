@@ -8,9 +8,8 @@ struct AboutView: View {
         ) {
             SoftCard {
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Version 1.0").font(.system(size: 17, weight: .semibold)).foregroundColor(AppColor.ink)
+                    Text("Version 1.0.1").font(.system(size: 17, weight: .semibold)).foregroundColor(AppColor.ink)
                     Text("Display name: TrioGyalt").font(.system(size: 14)).foregroundColor(AppColor.inkSecondary)
-                    Text("Bundle ID: com.PustroKind.app").font(.system(size: 13)).foregroundColor(AppColor.inkSecondary)
                 }
             }
             ManualBlock(
@@ -23,14 +22,14 @@ struct AboutView: View {
             )
             ManualBlock(
                 title: "Privacy in one paragraph",
-                text: "There is no account and no analytics. Board names and sizes stay in Application Support/TrioGyalt/boards.json. The only network use is opening the privacy policy."
+                text: "Board lists, dressed dimensions, and estimator presets stay locally on your device without requiring an account. Optional timber guides connect to triogyalt.com, and the Adjust SDK measures app install attribution subject to your iOS App Tracking Transparency choice."
             )
             AppLink(destination: PrivacyPolicyView()) {
                 SoftCard { SoftLinkLabel(title: "Read the privacy policy", detail: "Hosted policy page", symbol: "hand.raised") }
             }
             ManualBlock(
                 title: "Feedback",
-                text: "The support page lists support@pustrokind.com in its support section. That is the contact path for this build."
+                text: "The support page lists support@triogyalt.com in its support section. That is the contact path for this build."
             )
             LimitNote()
         }

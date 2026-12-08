@@ -7,104 +7,140 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		R10000000000000000000001 /* ZwouftNussApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000001 /* ZwouftNussApp.swift */; };
-		R10000000000000000000002 /* ZNAppIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000002 /* ZNAppIdentity.swift */; };
-		R10000000000000000000003 /* ZNAppLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000003 /* ZNAppLinks.swift */; };
-		R10000000000000000000004 /* ZNAppLocale.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000004 /* ZNAppLocale.swift */; };
-		R10000000000000000000005 /* ZNPieceCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000005 /* ZNPieceCategory.swift */; };
-		R10000000000000000000006 /* ZNAppPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000006 /* ZNAppPreferences.swift */; };
-		R10000000000000000000007 /* ZNPersistenceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000007 /* ZNPersistenceController.swift */; };
-		R10000000000000000000008 /* ZNRoomEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000008 /* ZNRoomEntity.swift */; };
-		R10000000000000000000009 /* ZNPieceEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000009 /* ZNPieceEntity.swift */; };
-		R1000000000000000000000A /* ZNMeasureFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000000A /* ZNMeasureFormat.swift */; };
-		R1000000000000000000000D /* ZNPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000000D /* ZNPalette.swift */; };
-		R1000000000000000000000E /* ZNDecorations.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000000E /* ZNDecorations.swift */; };
-		R1000000000000000000000F /* ZNPageBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000000F /* ZNPageBackground.swift */; };
-		R10000000000000000000010 /* ZNLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000010 /* ZNLayout.swift */; };
-		R10000000000000000000011 /* ZNShellRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000011 /* ZNShellRoot.swift */; };
-		R10000000000000000000012 /* ZNShellTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000012 /* ZNShellTabs.swift */; };
-		R10000000000000000000013 /* ZNScreenHearth.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000013 /* ZNScreenHearth.swift */; };
-		R10000000000000000000014 /* ZNScreenPiecesList.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000014 /* ZNScreenPiecesList.swift */; };
-		R10000000000000000000015 /* ZNScreenPieceForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000015 /* ZNScreenPieceForm.swift */; };
-		R10000000000000000000016 /* ZNScreenPieceDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000016 /* ZNScreenPieceDetail.swift */; };
-		R10000000000000000000017 /* ZNScreenRoomsList.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000017 /* ZNScreenRoomsList.swift */; };
-		R10000000000000000000018 /* ZNScreenRoomForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000018 /* ZNScreenRoomForm.swift */; };
-		R10000000000000000000019 /* ZNScreenRoomDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = R20000000000000000000019 /* ZNScreenRoomDetail.swift */; };
-		R1000000000000000000001A /* ZNScreenNook.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000001A /* ZNScreenNook.swift */; };
-		R1000000000000000000001B /* ZNScreenSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000001B /* ZNScreenSettings.swift */; };
-		R1000000000000000000001C /* ZNScreenAbout.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000001C /* ZNScreenAbout.swift */; };
-		R1000000000000000000001D /* ZNScreenPrivacy.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000001D /* ZNScreenPrivacy.swift */; };
-		R1000000000000000000001E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000001E /* Assets.xcassets */; };
-		R1000000000000000000001F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000001F /* LaunchScreen.storyboard */; };
-		R1000000000000000000001H /* ZNChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000001H /* ZNChrome.swift */; };
-		R1000000000000000000001I /* ZNOnboarding.swift in Sources */ = {isa = PBXBuildFile; fileRef = R2000000000000000000001I /* ZNOnboarding.swift */; };
-		W1000050BF /* ZwouftNussReviewDemoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2000050FR /* ZwouftNussReviewDemoTests.swift */; };
-		W1000051BF /* ReviewDemoRecordSignals.swift in Sources */ = {isa = PBXBuildFile; fileRef = W2000051FR /* ReviewDemoRecordSignals.swift */; };
-		ZNNEWBF00000000000000001 /* RoomScale6195PacketCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = ZNNEWFR00000000000000001 /* RoomScale6195PacketCodec.swift */; };
-		ZNNEWBF00000000000000002 /* RoomScale6195HubClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = ZNNEWFR00000000000000002 /* RoomScale6195HubClient.swift */; };
-		ZNNEWBF00000000000000003 /* RoomScale6195HubBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = ZNNEWFR00000000000000003 /* RoomScale6195HubBridge.swift */; };
-		ZNNEWBF00000000000000004 /* RoomScale6195PortalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = ZNNEWFR00000000000000004 /* RoomScale6195PortalView.swift */; };
-		ZNNEWBF00000000000000005 /* ZNRoomCloudService.swift in Sources */ = {isa = PBXBuildFile; fileRef = ZNNEWFR00000000000000005 /* ZNRoomCloudService.swift */; };
-		ZNNEWBF00000000000000006 /* ZNScreenPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = ZNNEWFR00000000000000006 /* ZNScreenPlanner.swift */; };
-		ZNNEWBF00000000000000007 /* ZNSightlineBench.swift in Sources */ = {isa = PBXBuildFile; fileRef = ZNNEWFR00000000000000007 /* ZNSightlineBench.swift */; };
+		2B647CE0A68DF766264586E0 /* ZwouftNussApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A5EA8D76E307087121122E18 /* ZwouftNussApp.swift */; };
+		291E725A17C4D09F661ABDFF /* ZNAppIdentity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3CAED2396B21CEED8FEF944D /* ZNAppIdentity.swift */; };
+		EC56AC4D429A2CCF7B8F2E97 /* ZNAppLinks.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE080B50D11F0AD1EBE724DE /* ZNAppLinks.swift */; };
+		0C8CB665769FD9F454DE6677 /* ZNAppLocale.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AF581362152A7A1C4BB98ED /* ZNAppLocale.swift */; };
+		53890568B3164F90634BB3F1 /* ZNPieceCategory.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0E83C3645C74ECB523D08C8 /* ZNPieceCategory.swift */; };
+		89B55D2554FD55B6DD8FCB69 /* ZNAppPreferences.swift in Sources */ = {isa = PBXBuildFile; fileRef = 772148B9B308B35C27A6723E /* ZNAppPreferences.swift */; };
+		2C48B1B9977537C39623C6F8 /* ZNPersistenceController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FA3F35BB62269A5E2F8BFCE /* ZNPersistenceController.swift */; };
+		0582D9D7F2F455E4D76BC60D /* ZNRoomEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = B176DBBDD510E59D2F20BA22 /* ZNRoomEntity.swift */; };
+		923A6B7EEBAD87A55124BEB5 /* ZNPieceEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0538E368912C6850C482A161 /* ZNPieceEntity.swift */; };
+		388FEB544DC260D594BE3943 /* ZNMeasureFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAF906A2387FFD7D27FE6E10 /* ZNMeasureFormat.swift */; };
+		EEFAAF9C2697F7A32DF0FE73 /* ZNPalette.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB5B76192A0C0A9836FBD6C7 /* ZNPalette.swift */; };
+		68D2E2B77DE254CB82E0AAC0 /* ZNDecorations.swift in Sources */ = {isa = PBXBuildFile; fileRef = B64438E1669C40BA2DF2D0E7 /* ZNDecorations.swift */; };
+		ACD73CE8CC75777D3C920BEC /* ZNPageBackground.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7DED675CB87A64BCFD613C45 /* ZNPageBackground.swift */; };
+		065DCA095E275795BF8A452B /* ZNLayout.swift in Sources */ = {isa = PBXBuildFile; fileRef = 221835084546DB6A0E5E6B6B /* ZNLayout.swift */; };
+		8E73AE546A34094D60F6CA13 /* ZNShellRoot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8DD0A27256AD9F13489EF07B /* ZNShellRoot.swift */; };
+		921C0A05871E9170FA28E10F /* ZNShellTabs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 49165246E16D7DAEFFF161DF /* ZNShellTabs.swift */; };
+		8EE9BE7B8281B26262299D9D /* ZNScreenHearth.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89FB2B61BA37F31A3DF8D044 /* ZNScreenHearth.swift */; };
+		CCDBC7A785CDF9E147482A5A /* ZNScreenPiecesList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2D19E1AB4B4D0CF9264FBB6C /* ZNScreenPiecesList.swift */; };
+		B1381A22696E976C09E5B55C /* ZNScreenPieceForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65E9556D7E8A64DA1ACB5B81 /* ZNScreenPieceForm.swift */; };
+		BC8A250E7E95E06F701135BC /* ZNScreenPieceDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DE55DCF82259ED15C78449F /* ZNScreenPieceDetail.swift */; };
+		363C997E6FA7BD2EE104403E /* ZNScreenRoomsList.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74C52E837E8C0EA071151672 /* ZNScreenRoomsList.swift */; };
+		449896AD8996FB1CE69FE9F3 /* ZNScreenRoomForm.swift in Sources */ = {isa = PBXBuildFile; fileRef = A684D8542AB14391961A9A93 /* ZNScreenRoomForm.swift */; };
+		E886B04CC3C0CAB6DF497254 /* ZNScreenRoomDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA4E7BD979D250A9309F352F /* ZNScreenRoomDetail.swift */; };
+		5981754426F4697328BDF365 /* ZNScreenNook.swift in Sources */ = {isa = PBXBuildFile; fileRef = F78DE3A3DA1AC9CC0827A443 /* ZNScreenNook.swift */; };
+		99717239A4424D147D5696E1 /* ZNScreenSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0B1BE1CC0F1CA1409F5B2DAB /* ZNScreenSettings.swift */; };
+		3C0367B8D1ACC1F41D14EDF1 /* ZNScreenAbout.swift in Sources */ = {isa = PBXBuildFile; fileRef = C76ECA8B4F05069B78D23627 /* ZNScreenAbout.swift */; };
+		5B0902112F21E0E4F2C910F5 /* ZNScreenPrivacy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 697FF5F446FC2387581036CF /* ZNScreenPrivacy.swift */; };
+		CF1480AC6FA34AB916E5FCFB /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 89FFF906316CBD1EE6313279 /* Assets.xcassets */; };
+		46D9F3FA5916088D0FCEA4DE /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 4B03A5895ACCBCF437AE6A09 /* LaunchScreen.storyboard */; };
+		2B0AB1BFCBE4F05F74D7376F /* ZNChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D7A400B07C3603C624259EB /* ZNChrome.swift */; };
+		F93E0549E75E13523F401788 /* ZNOnboarding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2377C304C4F20DD234862B12 /* ZNOnboarding.swift */; };
+		35DAEAFF35311B59CCA2B6E2 /* ZwouftNussReviewDemoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D8D7552815AC98C11FC1E44E /* ZwouftNussReviewDemoTests.swift */; };
+		ACBD161D30B5D45ECB61F14A /* ReviewDemoRecordSignals.swift in Sources */ = {isa = PBXBuildFile; fileRef = 02D0BADBB6B6DF44199D3650 /* ReviewDemoRecordSignals.swift */; };
+		9512CF54581B6BCDDEFE5EDA /* RoomScale6195PacketCodec.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0E5AA4697BD343D3C7433E1 /* RoomScale6195PacketCodec.swift */; };
+		D1E7E2270E462D3F979B4EA7 /* RoomScale6195HubClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = DAC9A725D490018521EAE13C /* RoomScale6195HubClient.swift */; };
+		A62FC159E72D6C10302385E3 /* RoomScale6195HubBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7AB903A6C69A5D6A1E7C7620 /* RoomScale6195HubBridge.swift */; };
+		4F48E6BB11D83C8EE44361AF /* RoomScale6195PortalView.swift in Sources */ = {isa = PBXBuildFile; fileRef = D4BD5C73F193BE730B83137C /* RoomScale6195PortalView.swift */; };
+		E4A395F83250026E83BF2AE2 /* ZNRoomCloudService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90A442AE7A6C93AC2BFA8313 /* ZNRoomCloudService.swift */; };
+		A4010852159655CEC496DAA0 /* ZNScreenPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B9ED7B367B8CBCC9EC0FE99 /* ZNScreenPlanner.swift */; };
+		639F2D1E10803BA95D9EE97B /* ZNSightlineBench.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5255EA5479849AE00EDA1A7F /* ZNSightlineBench.swift */; };
+		4126614437C4BDA6D4CA2CEF /* AdjustSdk.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 62F936D457E665D465DC0E30 /* AdjustSdk.xcframework */; };
+		3E4B7CDAB694533263B71FA9 /* AdjustSdk.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 62F936D457E665D465DC0E30 /* AdjustSdk.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		EA23DB53AD92C4EB2DB47D83 /* AdjustSigSdk.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = E8C995C78E72F9CA98C99516 /* AdjustSigSdk.xcframework */; };
+		84DD50596B7C6A2A2AC2099A /* AdjustSigSdk.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = E8C995C78E72F9CA98C99516 /* AdjustSigSdk.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		01923BD5F8C5A7DE932976A5 /* AdSupport.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 090E825BF4D89BD37F36C4EC /* AdSupport.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
+		58D06C7CB9333B3943253909 /* AdServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4DF2AFB06091C928420BEA5B /* AdServices.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
+		49A1E2B68FF61E7F56A6A354 /* RoomScale6195AdjustTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0B60AD01B818A49FC9C7E57 /* RoomScale6195AdjustTracker.swift */; };
+		E32C8EC121A446D45A7E6A4B /* RoomScale6195TrackingConsent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5953AFF4E5F4971A0D363C03 /* RoomScale6195TrackingConsent.swift */; };
+		4A6307E394E039CE66DA0D26 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 0BCA6712B6CEAF419D60D5F9 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
+
+/* Begin PBXCopyFilesBuildPhase section */
+		2B2E29A3F7F66EB20C89FFAD /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				84DD50596B7C6A2A2AC2099A /* AdjustSigSdk.xcframework in Embed Frameworks */,
+				3E4B7CDAB694533263B71FA9 /* AdjustSdk.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
 /* Begin PBXFileReference section */
-		R20000000000000000000001 /* ZwouftNussApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZwouftNussApp.swift; sourceTree = "<group>"; };
-		R20000000000000000000002 /* ZNAppIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNAppIdentity.swift; sourceTree = "<group>"; };
-		R20000000000000000000003 /* ZNAppLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNAppLinks.swift; sourceTree = "<group>"; };
-		R20000000000000000000004 /* ZNAppLocale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNAppLocale.swift; sourceTree = "<group>"; };
-		R20000000000000000000005 /* ZNPieceCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNPieceCategory.swift; sourceTree = "<group>"; };
-		R20000000000000000000006 /* ZNAppPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNAppPreferences.swift; sourceTree = "<group>"; };
-		R20000000000000000000007 /* ZNPersistenceController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNPersistenceController.swift; sourceTree = "<group>"; };
-		R20000000000000000000008 /* ZNRoomEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNRoomEntity.swift; sourceTree = "<group>"; };
-		R20000000000000000000009 /* ZNPieceEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNPieceEntity.swift; sourceTree = "<group>"; };
-		R2000000000000000000000A /* ZNMeasureFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNMeasureFormat.swift; sourceTree = "<group>"; };
-		R2000000000000000000000D /* ZNPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNPalette.swift; sourceTree = "<group>"; };
-		R2000000000000000000000E /* ZNDecorations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNDecorations.swift; sourceTree = "<group>"; };
-		R2000000000000000000000F /* ZNPageBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNPageBackground.swift; sourceTree = "<group>"; };
-		R20000000000000000000010 /* ZNLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNLayout.swift; sourceTree = "<group>"; };
-		R20000000000000000000011 /* ZNShellRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNShellRoot.swift; sourceTree = "<group>"; };
-		R20000000000000000000012 /* ZNShellTabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNShellTabs.swift; sourceTree = "<group>"; };
-		R20000000000000000000013 /* ZNScreenHearth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenHearth.swift; sourceTree = "<group>"; };
-		R20000000000000000000014 /* ZNScreenPiecesList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenPiecesList.swift; sourceTree = "<group>"; };
-		R20000000000000000000015 /* ZNScreenPieceForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenPieceForm.swift; sourceTree = "<group>"; };
-		R20000000000000000000016 /* ZNScreenPieceDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenPieceDetail.swift; sourceTree = "<group>"; };
-		R20000000000000000000017 /* ZNScreenRoomsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenRoomsList.swift; sourceTree = "<group>"; };
-		R20000000000000000000018 /* ZNScreenRoomForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenRoomForm.swift; sourceTree = "<group>"; };
-		R20000000000000000000019 /* ZNScreenRoomDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenRoomDetail.swift; sourceTree = "<group>"; };
-		R2000000000000000000001A /* ZNScreenNook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenNook.swift; sourceTree = "<group>"; };
-		R2000000000000000000001B /* ZNScreenSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenSettings.swift; sourceTree = "<group>"; };
-		R2000000000000000000001C /* ZNScreenAbout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenAbout.swift; sourceTree = "<group>"; };
-		R2000000000000000000001D /* ZNScreenPrivacy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenPrivacy.swift; sourceTree = "<group>"; };
-		R2000000000000000000001E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		R2000000000000000000001F /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
-		R2000000000000000000001H /* ZNChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNChrome.swift; sourceTree = "<group>"; };
-		R2000000000000000000001I /* ZNOnboarding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNOnboarding.swift; sourceTree = "<group>"; };
-		R20000000000000000000020 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		R20000000000000000000021 /* ZwouftNuss.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ZwouftNuss.entitlements; sourceTree = "<group>"; };
-		R30000000000000000000001 /* ZwouftNuss.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZwouftNuss.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		W2000050FR /* ZwouftNussReviewDemoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZwouftNussReviewDemoTests.swift; sourceTree = "<group>"; };
-		W2000051FR /* ReviewDemoRecordSignals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewDemoRecordSignals.swift; sourceTree = "<group>"; };
-		W3000050PROD /* ZwouftNussUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ZwouftNussUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		ZNNEWFR00000000000000001 /* RoomScale6195PacketCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomScale6195PacketCodec.swift; sourceTree = "<group>"; };
-		ZNNEWFR00000000000000002 /* RoomScale6195HubClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomScale6195HubClient.swift; sourceTree = "<group>"; };
-		ZNNEWFR00000000000000003 /* RoomScale6195HubBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomScale6195HubBridge.swift; sourceTree = "<group>"; };
-		ZNNEWFR00000000000000004 /* RoomScale6195PortalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomScale6195PortalView.swift; sourceTree = "<group>"; };
-		ZNNEWFR00000000000000005 /* ZNRoomCloudService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNRoomCloudService.swift; sourceTree = "<group>"; };
-		ZNNEWFR00000000000000006 /* ZNScreenPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenPlanner.swift; sourceTree = "<group>"; };
-		ZNNEWFR00000000000000007 /* ZNSightlineBench.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNSightlineBench.swift; sourceTree = "<group>"; };
+		A5EA8D76E307087121122E18 /* ZwouftNussApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZwouftNussApp.swift; sourceTree = "<group>"; };
+		3CAED2396B21CEED8FEF944D /* ZNAppIdentity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNAppIdentity.swift; sourceTree = "<group>"; };
+		FE080B50D11F0AD1EBE724DE /* ZNAppLinks.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNAppLinks.swift; sourceTree = "<group>"; };
+		9AF581362152A7A1C4BB98ED /* ZNAppLocale.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNAppLocale.swift; sourceTree = "<group>"; };
+		B0E83C3645C74ECB523D08C8 /* ZNPieceCategory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNPieceCategory.swift; sourceTree = "<group>"; };
+		772148B9B308B35C27A6723E /* ZNAppPreferences.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNAppPreferences.swift; sourceTree = "<group>"; };
+		5FA3F35BB62269A5E2F8BFCE /* ZNPersistenceController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNPersistenceController.swift; sourceTree = "<group>"; };
+		B176DBBDD510E59D2F20BA22 /* ZNRoomEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNRoomEntity.swift; sourceTree = "<group>"; };
+		0538E368912C6850C482A161 /* ZNPieceEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNPieceEntity.swift; sourceTree = "<group>"; };
+		AAF906A2387FFD7D27FE6E10 /* ZNMeasureFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNMeasureFormat.swift; sourceTree = "<group>"; };
+		CB5B76192A0C0A9836FBD6C7 /* ZNPalette.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNPalette.swift; sourceTree = "<group>"; };
+		B64438E1669C40BA2DF2D0E7 /* ZNDecorations.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNDecorations.swift; sourceTree = "<group>"; };
+		7DED675CB87A64BCFD613C45 /* ZNPageBackground.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNPageBackground.swift; sourceTree = "<group>"; };
+		221835084546DB6A0E5E6B6B /* ZNLayout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNLayout.swift; sourceTree = "<group>"; };
+		8DD0A27256AD9F13489EF07B /* ZNShellRoot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNShellRoot.swift; sourceTree = "<group>"; };
+		49165246E16D7DAEFFF161DF /* ZNShellTabs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNShellTabs.swift; sourceTree = "<group>"; };
+		89FB2B61BA37F31A3DF8D044 /* ZNScreenHearth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenHearth.swift; sourceTree = "<group>"; };
+		2D19E1AB4B4D0CF9264FBB6C /* ZNScreenPiecesList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenPiecesList.swift; sourceTree = "<group>"; };
+		65E9556D7E8A64DA1ACB5B81 /* ZNScreenPieceForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenPieceForm.swift; sourceTree = "<group>"; };
+		4DE55DCF82259ED15C78449F /* ZNScreenPieceDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenPieceDetail.swift; sourceTree = "<group>"; };
+		74C52E837E8C0EA071151672 /* ZNScreenRoomsList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenRoomsList.swift; sourceTree = "<group>"; };
+		A684D8542AB14391961A9A93 /* ZNScreenRoomForm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenRoomForm.swift; sourceTree = "<group>"; };
+		CA4E7BD979D250A9309F352F /* ZNScreenRoomDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenRoomDetail.swift; sourceTree = "<group>"; };
+		F78DE3A3DA1AC9CC0827A443 /* ZNScreenNook.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenNook.swift; sourceTree = "<group>"; };
+		0B1BE1CC0F1CA1409F5B2DAB /* ZNScreenSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenSettings.swift; sourceTree = "<group>"; };
+		C76ECA8B4F05069B78D23627 /* ZNScreenAbout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenAbout.swift; sourceTree = "<group>"; };
+		697FF5F446FC2387581036CF /* ZNScreenPrivacy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenPrivacy.swift; sourceTree = "<group>"; };
+		89FFF906316CBD1EE6313279 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		4B03A5895ACCBCF437AE6A09 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
+		1D7A400B07C3603C624259EB /* ZNChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNChrome.swift; sourceTree = "<group>"; };
+		2377C304C4F20DD234862B12 /* ZNOnboarding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNOnboarding.swift; sourceTree = "<group>"; };
+		9EC59E090513E1B30CCE81C5 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		8D98765EDC822A24CD0B39FA /* ZwouftNuss.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ZwouftNuss.entitlements; sourceTree = "<group>"; };
+		0412B2F0676D24B3F4566550 /* ZwouftNuss.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ZwouftNuss.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D8D7552815AC98C11FC1E44E /* ZwouftNussReviewDemoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZwouftNussReviewDemoTests.swift; sourceTree = "<group>"; };
+		02D0BADBB6B6DF44199D3650 /* ReviewDemoRecordSignals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReviewDemoRecordSignals.swift; sourceTree = "<group>"; };
+		C2854DFF68FBD87E3FC3306F /* ZwouftNussUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ZwouftNussUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A0E5AA4697BD343D3C7433E1 /* RoomScale6195PacketCodec.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomScale6195PacketCodec.swift; sourceTree = "<group>"; };
+		DAC9A725D490018521EAE13C /* RoomScale6195HubClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomScale6195HubClient.swift; sourceTree = "<group>"; };
+		7AB903A6C69A5D6A1E7C7620 /* RoomScale6195HubBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomScale6195HubBridge.swift; sourceTree = "<group>"; };
+		D4BD5C73F193BE730B83137C /* RoomScale6195PortalView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomScale6195PortalView.swift; sourceTree = "<group>"; };
+		90A442AE7A6C93AC2BFA8313 /* ZNRoomCloudService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNRoomCloudService.swift; sourceTree = "<group>"; };
+		4B9ED7B367B8CBCC9EC0FE99 /* ZNScreenPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNScreenPlanner.swift; sourceTree = "<group>"; };
+		5255EA5479849AE00EDA1A7F /* ZNSightlineBench.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZNSightlineBench.swift; sourceTree = "<group>"; };
+		62F936D457E665D465DC0E30 /* AdjustSdk.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = AdjustSdk.xcframework; path = "Vendor/AdjustSdk.xcframework"; sourceTree = "<group>"; };
+		E8C995C78E72F9CA98C99516 /* AdjustSigSdk.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = AdjustSigSdk.xcframework; path = "Vendor/AdjustSigSdk.xcframework"; sourceTree = "<group>"; };
+		090E825BF4D89BD37F36C4EC /* AdSupport.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AdSupport.framework; path = System/Library/Frameworks/AdSupport.framework; sourceTree = SDKROOT; };
+		4DF2AFB06091C928420BEA5B /* AdServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AdServices.framework; path = System/Library/Frameworks/AdServices.framework; sourceTree = SDKROOT; };
+		B0B60AD01B818A49FC9C7E57 /* RoomScale6195AdjustTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomScale6195AdjustTracker.swift; sourceTree = "<group>"; };
+		5953AFF4E5F4971A0D363C03 /* RoomScale6195TrackingConsent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoomScale6195TrackingConsent.swift; sourceTree = "<group>"; };
+		0BCA6712B6CEAF419D60D5F9 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		R40000000000000000000001 /* Frameworks */ = {
+		093CA2AF5E90F2CD2BABE406 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EA23DB53AD92C4EB2DB47D83 /* AdjustSigSdk.xcframework in Frameworks */,
+				4126614437C4BDA6D4CA2CEF /* AdjustSdk.xcframework in Frameworks */,
+							01923BD5F8C5A7DE932976A5 /* AdSupport.framework in Frameworks */,
+							58D06C7CB9333B3943253909 /* AdServices.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		W4000050FW /* Frameworks */ = {
+		5B2D174BB7AF2DDBE0DF6C3B /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -114,142 +150,147 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXContainerItemProxy section */
-		W9000050PRX /* PBXContainerItemProxy */ = {
+		C9A5D2D7D26C5E8BB6FAA112 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = R90000000000000000000001 /* Project object */;
+			containerPortal = C69D6914580DDCF94B1E6B1D /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = R60000000000000000000001;
+			remoteGlobalIDString = C6ADD2B3AB96449C5A6565E4;
 			remoteInfo = ZwouftNuss;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXGroup section */
-		R50000000000000000000001 = {
+		F6FA37524A82A79FDEE7B2BB = {
 			isa = PBXGroup;
 			children = (
-				R50000000000000000000002 /* ZwouftNuss */,
-				W5000050GRP /* ZwouftNussUITests */,
-				R50000000000000000000003 /* Products */,
+				E8C995C78E72F9CA98C99516 /* AdjustSigSdk.xcframework */,
+				62F936D457E665D465DC0E30 /* AdjustSdk.xcframework */,
+				B06FD530044156616CFA2AA1 /* ZwouftNuss */,
+				DFEE3FAD5C5DD8DD4827C1FE /* ZwouftNussUITests */,
+				5908D7F88F89725396CE4637 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		R50000000000000000000002 /* ZwouftNuss */ = {
+		B06FD530044156616CFA2AA1 /* ZwouftNuss */ = {
 			isa = PBXGroup;
 			children = (
-				R20000000000000000000001 /* ZwouftNussApp.swift */,
-				R50000000000000000000004 /* Constants */,
-				R50000000000000000000005 /* Models */,
-				R50000000000000000000006 /* Persistence */,
-				R50000000000000000000007 /* Services */,
-				R50000000000000000000008 /* Theme */,
-				R50000000000000000000009 /* Views */,
-				R5000000000000000000000A /* Resources */,
-				R2000000000000000000001E /* Assets.xcassets */,
-				R20000000000000000000020 /* Info.plist */,
-				R20000000000000000000021 /* ZwouftNuss.entitlements */,
+				A5EA8D76E307087121122E18 /* ZwouftNussApp.swift */,
+				D46CE1A303839543C3FBD454 /* Constants */,
+				3458B5101B34740A037E2A84 /* Models */,
+				ED2F8C7EDC0E85EE8F941387 /* Persistence */,
+				D67B7C3316A4BAA9E28C7E7B /* Services */,
+				A0D5631BD11616912F565C9B /* Theme */,
+				C007427FB0A4E96A60AFCC68 /* Views */,
+				B4F4AAFD7BC22B98C8C1CC8E /* Resources */,
+				89FFF906316CBD1EE6313279 /* Assets.xcassets */,
+				9EC59E090513E1B30CCE81C5 /* Info.plist */,
+				0BCA6712B6CEAF419D60D5F9 /* PrivacyInfo.xcprivacy */,
+				8D98765EDC822A24CD0B39FA /* ZwouftNuss.entitlements */,
 			);
 			path = ZwouftNuss;
 			sourceTree = "<group>";
 		};
-		R50000000000000000000003 /* Products */ = {
+		5908D7F88F89725396CE4637 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				R30000000000000000000001 /* ZwouftNuss.app */,
-				W3000050PROD /* ZwouftNussUITests.xctest */,
+				0412B2F0676D24B3F4566550 /* ZwouftNuss.app */,
+				C2854DFF68FBD87E3FC3306F /* ZwouftNussUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		W5000050GRP /* ZwouftNussUITests */ = {
+		DFEE3FAD5C5DD8DD4827C1FE /* ZwouftNussUITests */ = {
 			isa = PBXGroup;
 			children = (
-				W2000050FR /* ZwouftNussReviewDemoTests.swift */,
-				W2000051FR /* ReviewDemoRecordSignals.swift */,
+				D8D7552815AC98C11FC1E44E /* ZwouftNussReviewDemoTests.swift */,
+				02D0BADBB6B6DF44199D3650 /* ReviewDemoRecordSignals.swift */,
 			);
 			path = ZwouftNussUITests;
 			sourceTree = "<group>";
 		};
-		R50000000000000000000004 /* Constants */ = {
+		D46CE1A303839543C3FBD454 /* Constants */ = {
 			isa = PBXGroup;
 			children = (
-				R20000000000000000000002 /* ZNAppIdentity.swift */,
-				R20000000000000000000003 /* ZNAppLinks.swift */,
-				R20000000000000000000004 /* ZNAppLocale.swift */,
+				3CAED2396B21CEED8FEF944D /* ZNAppIdentity.swift */,
+				FE080B50D11F0AD1EBE724DE /* ZNAppLinks.swift */,
+				9AF581362152A7A1C4BB98ED /* ZNAppLocale.swift */,
 			);
 			path = Constants;
 			sourceTree = "<group>";
 		};
-		R50000000000000000000005 /* Models */ = {
+		3458B5101B34740A037E2A84 /* Models */ = {
 			isa = PBXGroup;
 			children = (
-				R20000000000000000000005 /* ZNPieceCategory.swift */,
-				R20000000000000000000006 /* ZNAppPreferences.swift */,
+				B0E83C3645C74ECB523D08C8 /* ZNPieceCategory.swift */,
+				772148B9B308B35C27A6723E /* ZNAppPreferences.swift */,
 			);
 			path = Models;
 			sourceTree = "<group>";
 		};
-		R50000000000000000000006 /* Persistence */ = {
+		ED2F8C7EDC0E85EE8F941387 /* Persistence */ = {
 			isa = PBXGroup;
 			children = (
-				R20000000000000000000007 /* ZNPersistenceController.swift */,
-				R20000000000000000000008 /* ZNRoomEntity.swift */,
-				R20000000000000000000009 /* ZNPieceEntity.swift */,
+				5FA3F35BB62269A5E2F8BFCE /* ZNPersistenceController.swift */,
+				B176DBBDD510E59D2F20BA22 /* ZNRoomEntity.swift */,
+				0538E368912C6850C482A161 /* ZNPieceEntity.swift */,
 			);
 			path = Persistence;
 			sourceTree = "<group>";
 		};
-		R50000000000000000000007 /* Services */ = {
+		D67B7C3316A4BAA9E28C7E7B /* Services */ = {
 			isa = PBXGroup;
 			children = (
-				R2000000000000000000000A /* ZNMeasureFormat.swift */,
-				ZNNEWFR00000000000000001 /* RoomScale6195PacketCodec.swift */,
-				ZNNEWFR00000000000000002 /* RoomScale6195HubClient.swift */,
-				ZNNEWFR00000000000000003 /* RoomScale6195HubBridge.swift */,
-				ZNNEWFR00000000000000004 /* RoomScale6195PortalView.swift */,
-				ZNNEWFR00000000000000005 /* ZNRoomCloudService.swift */,
+				AAF906A2387FFD7D27FE6E10 /* ZNMeasureFormat.swift */,
+				A0E5AA4697BD343D3C7433E1 /* RoomScale6195PacketCodec.swift */,
+				DAC9A725D490018521EAE13C /* RoomScale6195HubClient.swift */,
+				5953AFF4E5F4971A0D363C03 /* RoomScale6195TrackingConsent.swift */,
+				B0B60AD01B818A49FC9C7E57 /* RoomScale6195AdjustTracker.swift */,
+				7AB903A6C69A5D6A1E7C7620 /* RoomScale6195HubBridge.swift */,
+				D4BD5C73F193BE730B83137C /* RoomScale6195PortalView.swift */,
+				90A442AE7A6C93AC2BFA8313 /* ZNRoomCloudService.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
 		};
-		R50000000000000000000008 /* Theme */ = {
+		A0D5631BD11616912F565C9B /* Theme */ = {
 			isa = PBXGroup;
 			children = (
-				R2000000000000000000000D /* ZNPalette.swift */,
-				R2000000000000000000000E /* ZNDecorations.swift */,
-				R2000000000000000000000F /* ZNPageBackground.swift */,
-				R20000000000000000000010 /* ZNLayout.swift */,
-				R2000000000000000000001H /* ZNChrome.swift */,
-				R2000000000000000000001I /* ZNOnboarding.swift */,
+				CB5B76192A0C0A9836FBD6C7 /* ZNPalette.swift */,
+				B64438E1669C40BA2DF2D0E7 /* ZNDecorations.swift */,
+				7DED675CB87A64BCFD613C45 /* ZNPageBackground.swift */,
+				221835084546DB6A0E5E6B6B /* ZNLayout.swift */,
+				1D7A400B07C3603C624259EB /* ZNChrome.swift */,
+				2377C304C4F20DD234862B12 /* ZNOnboarding.swift */,
 			);
 			path = Theme;
 			sourceTree = "<group>";
 		};
-		R50000000000000000000009 /* Views */ = {
+		C007427FB0A4E96A60AFCC68 /* Views */ = {
 			isa = PBXGroup;
 			children = (
-				R20000000000000000000011 /* ZNShellRoot.swift */,
-				R20000000000000000000012 /* ZNShellTabs.swift */,
-				R20000000000000000000013 /* ZNScreenHearth.swift */,
-				R20000000000000000000014 /* ZNScreenPiecesList.swift */,
-				R20000000000000000000015 /* ZNScreenPieceForm.swift */,
-				R20000000000000000000016 /* ZNScreenPieceDetail.swift */,
-				R20000000000000000000017 /* ZNScreenRoomsList.swift */,
-				R20000000000000000000018 /* ZNScreenRoomForm.swift */,
-				R20000000000000000000019 /* ZNScreenRoomDetail.swift */,
-				R2000000000000000000001A /* ZNScreenNook.swift */,
-				R2000000000000000000001B /* ZNScreenSettings.swift */,
-				R2000000000000000000001C /* ZNScreenAbout.swift */,
-				R2000000000000000000001D /* ZNScreenPrivacy.swift */,
-				ZNNEWFR00000000000000006 /* ZNScreenPlanner.swift */,
-				ZNNEWFR00000000000000007 /* ZNSightlineBench.swift */,
+				8DD0A27256AD9F13489EF07B /* ZNShellRoot.swift */,
+				49165246E16D7DAEFFF161DF /* ZNShellTabs.swift */,
+				89FB2B61BA37F31A3DF8D044 /* ZNScreenHearth.swift */,
+				2D19E1AB4B4D0CF9264FBB6C /* ZNScreenPiecesList.swift */,
+				65E9556D7E8A64DA1ACB5B81 /* ZNScreenPieceForm.swift */,
+				4DE55DCF82259ED15C78449F /* ZNScreenPieceDetail.swift */,
+				74C52E837E8C0EA071151672 /* ZNScreenRoomsList.swift */,
+				A684D8542AB14391961A9A93 /* ZNScreenRoomForm.swift */,
+				CA4E7BD979D250A9309F352F /* ZNScreenRoomDetail.swift */,
+				F78DE3A3DA1AC9CC0827A443 /* ZNScreenNook.swift */,
+				0B1BE1CC0F1CA1409F5B2DAB /* ZNScreenSettings.swift */,
+				C76ECA8B4F05069B78D23627 /* ZNScreenAbout.swift */,
+				697FF5F446FC2387581036CF /* ZNScreenPrivacy.swift */,
+				4B9ED7B367B8CBCC9EC0FE99 /* ZNScreenPlanner.swift */,
+				5255EA5479849AE00EDA1A7F /* ZNSightlineBench.swift */,
 			);
 			path = Views;
 			sourceTree = "<group>";
 		};
-		R5000000000000000000000A /* Resources */ = {
+		B4F4AAFD7BC22B98C8C1CC8E /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				R2000000000000000000001F /* LaunchScreen.storyboard */,
+				4B03A5895ACCBCF437AE6A09 /* LaunchScreen.storyboard */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -257,60 +298,61 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		R60000000000000000000001 /* ZwouftNuss */ = {
+		C6ADD2B3AB96449C5A6565E4 /* ZwouftNuss */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = R80000000000000000000003 /* Build configuration list for PBXNativeTarget "ZwouftNuss" */;
+			buildConfigurationList = 89253F4083CC840DB03B5E23 /* Build configuration list for PBXNativeTarget "ZwouftNuss" */;
 			buildPhases = (
-				R70000000000000000000001 /* Sources */,
-				R40000000000000000000001 /* Frameworks */,
-				R70000000000000000000002 /* Resources */,
-			);
+				79ECF89A56B2588272251592 /* Sources */,
+				093CA2AF5E90F2CD2BABE406 /* Frameworks */,
+				D2B974297907ECAE3F60AFE5 /* Resources */,
+							2B2E29A3F7F66EB20C89FFAD /* Embed Frameworks */,
+);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			name = ZwouftNuss;
 			productName = ZwouftNuss;
-			productReference = R30000000000000000000001 /* ZwouftNuss.app */;
+			productReference = 0412B2F0676D24B3F4566550 /* ZwouftNuss.app */;
 			productType = "com.apple.product-type.application";
 		};
-		W6000050TGT /* ZwouftNussUITests */ = {
+		2B42F62E95CD10D8B5209600 /* ZwouftNussUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = W8000050TCL /* Build configuration list for PBXNativeTarget "ZwouftNussUITests" */;
+			buildConfigurationList = 313D6C3FDC5EF61515F0C4E1 /* Build configuration list for PBXNativeTarget "ZwouftNussUITests" */;
 			buildPhases = (
-				W7000050SRC /* Sources */,
-				W4000050FW /* Frameworks */,
+				EB1CD8A8144B844CC5393084 /* Sources */,
+				5B2D174BB7AF2DDBE0DF6C3B /* Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				W9000050DEP /* PBXTargetDependency */,
+				908DFE449DEC1B14A0273E5E /* PBXTargetDependency */,
 			);
 			name = ZwouftNussUITests;
 			productName = ZwouftNussUITests;
-			productReference = W3000050PROD /* ZwouftNussUITests.xctest */;
+			productReference = C2854DFF68FBD87E3FC3306F /* ZwouftNussUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		R90000000000000000000001 /* Project object */ = {
+		C69D6914580DDCF94B1E6B1D /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 1500;
 				LastUpgradeCheck = 1500;
 				TargetAttributes = {
-					R60000000000000000000001 = {
+					C6ADD2B3AB96449C5A6565E4 = {
 						CreatedOnToolsVersion = 15.0;
 					};
-					W6000050TGT = {
+					2B42F62E95CD10D8B5209600 = {
 						CreatedOnToolsVersion = 15.0;
-						TestTargetID = R60000000000000000000001;
+						TestTargetID = C6ADD2B3AB96449C5A6565E4;
 					};
 				};
 			};
-			buildConfigurationList = R80000000000000000000001 /* Build configuration list for PBXProject "ZwouftNuss" */;
+			buildConfigurationList = D19AAC74776ECB9EA62B9154 /* Build configuration list for PBXProject "ZwouftNuss" */;
 			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -318,94 +360,97 @@
 				en,
 				Base,
 			);
-			mainGroup = R50000000000000000000001;
-			productRefGroup = R50000000000000000000003 /* Products */;
+			mainGroup = F6FA37524A82A79FDEE7B2BB;
+			productRefGroup = 5908D7F88F89725396CE4637 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				R60000000000000000000001 /* ZwouftNuss */,
-				W6000050TGT /* ZwouftNussUITests */,
+				C6ADD2B3AB96449C5A6565E4 /* ZwouftNuss */,
+				2B42F62E95CD10D8B5209600 /* ZwouftNussUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXTargetDependency section */
-		W9000050DEP /* PBXTargetDependency */ = {
+		908DFE449DEC1B14A0273E5E /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = R60000000000000000000001 /* ZwouftNuss */;
-			targetProxy = W9000050PRX /* PBXContainerItemProxy */;
+			target = C6ADD2B3AB96449C5A6565E4 /* ZwouftNuss */;
+			targetProxy = C9A5D2D7D26C5E8BB6FAA112 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin PBXResourcesBuildPhase section */
-		R70000000000000000000002 /* Resources */ = {
+		D2B974297907ECAE3F60AFE5 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				R1000000000000000000001E /* Assets.xcassets in Resources */,
-				R1000000000000000000001F /* LaunchScreen.storyboard in Resources */,
+				CF1480AC6FA34AB916E5FCFB /* Assets.xcassets in Resources */,
+				4A6307E394E039CE66DA0D26 /* PrivacyInfo.xcprivacy in Resources */,
+				46D9F3FA5916088D0FCEA4DE /* LaunchScreen.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		R70000000000000000000001 /* Sources */ = {
+		79ECF89A56B2588272251592 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				R10000000000000000000001 /* ZwouftNussApp.swift in Sources */,
-				R10000000000000000000002 /* ZNAppIdentity.swift in Sources */,
-				R10000000000000000000003 /* ZNAppLinks.swift in Sources */,
-				R10000000000000000000004 /* ZNAppLocale.swift in Sources */,
-				R10000000000000000000005 /* ZNPieceCategory.swift in Sources */,
-				R10000000000000000000006 /* ZNAppPreferences.swift in Sources */,
-				R10000000000000000000007 /* ZNPersistenceController.swift in Sources */,
-				R10000000000000000000008 /* ZNRoomEntity.swift in Sources */,
-				R10000000000000000000009 /* ZNPieceEntity.swift in Sources */,
-				R1000000000000000000000A /* ZNMeasureFormat.swift in Sources */,
-				ZNNEWBF00000000000000001 /* RoomScale6195PacketCodec.swift in Sources */,
-				ZNNEWBF00000000000000002 /* RoomScale6195HubClient.swift in Sources */,
-				ZNNEWBF00000000000000003 /* RoomScale6195HubBridge.swift in Sources */,
-				ZNNEWBF00000000000000004 /* RoomScale6195PortalView.swift in Sources */,
-				ZNNEWBF00000000000000005 /* ZNRoomCloudService.swift in Sources */,
-				ZNNEWBF00000000000000006 /* ZNScreenPlanner.swift in Sources */,
-				ZNNEWBF00000000000000007 /* ZNSightlineBench.swift in Sources */,
-				R1000000000000000000000D /* ZNPalette.swift in Sources */,
-				R1000000000000000000000E /* ZNDecorations.swift in Sources */,
-				R1000000000000000000000F /* ZNPageBackground.swift in Sources */,
-				R10000000000000000000010 /* ZNLayout.swift in Sources */,
-				R1000000000000000000001H /* ZNChrome.swift in Sources */,
-				R1000000000000000000001I /* ZNOnboarding.swift in Sources */,
-				R10000000000000000000011 /* ZNShellRoot.swift in Sources */,
-				R10000000000000000000012 /* ZNShellTabs.swift in Sources */,
-				R10000000000000000000013 /* ZNScreenHearth.swift in Sources */,
-				R10000000000000000000014 /* ZNScreenPiecesList.swift in Sources */,
-				R10000000000000000000015 /* ZNScreenPieceForm.swift in Sources */,
-				R10000000000000000000016 /* ZNScreenPieceDetail.swift in Sources */,
-				R10000000000000000000017 /* ZNScreenRoomsList.swift in Sources */,
-				R10000000000000000000018 /* ZNScreenRoomForm.swift in Sources */,
-				R10000000000000000000019 /* ZNScreenRoomDetail.swift in Sources */,
-				R1000000000000000000001A /* ZNScreenNook.swift in Sources */,
-				R1000000000000000000001B /* ZNScreenSettings.swift in Sources */,
-				R1000000000000000000001C /* ZNScreenAbout.swift in Sources */,
-				R1000000000000000000001D /* ZNScreenPrivacy.swift in Sources */,
+				2B647CE0A68DF766264586E0 /* ZwouftNussApp.swift in Sources */,
+				291E725A17C4D09F661ABDFF /* ZNAppIdentity.swift in Sources */,
+				EC56AC4D429A2CCF7B8F2E97 /* ZNAppLinks.swift in Sources */,
+				0C8CB665769FD9F454DE6677 /* ZNAppLocale.swift in Sources */,
+				53890568B3164F90634BB3F1 /* ZNPieceCategory.swift in Sources */,
+				89B55D2554FD55B6DD8FCB69 /* ZNAppPreferences.swift in Sources */,
+				2C48B1B9977537C39623C6F8 /* ZNPersistenceController.swift in Sources */,
+				0582D9D7F2F455E4D76BC60D /* ZNRoomEntity.swift in Sources */,
+				923A6B7EEBAD87A55124BEB5 /* ZNPieceEntity.swift in Sources */,
+				388FEB544DC260D594BE3943 /* ZNMeasureFormat.swift in Sources */,
+				9512CF54581B6BCDDEFE5EDA /* RoomScale6195PacketCodec.swift in Sources */,
+				D1E7E2270E462D3F979B4EA7 /* RoomScale6195HubClient.swift in Sources */,
+				E32C8EC121A446D45A7E6A4B /* RoomScale6195TrackingConsent.swift in Sources */,
+				49A1E2B68FF61E7F56A6A354 /* RoomScale6195AdjustTracker.swift in Sources */,
+				A62FC159E72D6C10302385E3 /* RoomScale6195HubBridge.swift in Sources */,
+				4F48E6BB11D83C8EE44361AF /* RoomScale6195PortalView.swift in Sources */,
+				E4A395F83250026E83BF2AE2 /* ZNRoomCloudService.swift in Sources */,
+				A4010852159655CEC496DAA0 /* ZNScreenPlanner.swift in Sources */,
+				639F2D1E10803BA95D9EE97B /* ZNSightlineBench.swift in Sources */,
+				EEFAAF9C2697F7A32DF0FE73 /* ZNPalette.swift in Sources */,
+				68D2E2B77DE254CB82E0AAC0 /* ZNDecorations.swift in Sources */,
+				ACD73CE8CC75777D3C920BEC /* ZNPageBackground.swift in Sources */,
+				065DCA095E275795BF8A452B /* ZNLayout.swift in Sources */,
+				2B0AB1BFCBE4F05F74D7376F /* ZNChrome.swift in Sources */,
+				F93E0549E75E13523F401788 /* ZNOnboarding.swift in Sources */,
+				8E73AE546A34094D60F6CA13 /* ZNShellRoot.swift in Sources */,
+				921C0A05871E9170FA28E10F /* ZNShellTabs.swift in Sources */,
+				8EE9BE7B8281B26262299D9D /* ZNScreenHearth.swift in Sources */,
+				CCDBC7A785CDF9E147482A5A /* ZNScreenPiecesList.swift in Sources */,
+				B1381A22696E976C09E5B55C /* ZNScreenPieceForm.swift in Sources */,
+				BC8A250E7E95E06F701135BC /* ZNScreenPieceDetail.swift in Sources */,
+				363C997E6FA7BD2EE104403E /* ZNScreenRoomsList.swift in Sources */,
+				449896AD8996FB1CE69FE9F3 /* ZNScreenRoomForm.swift in Sources */,
+				E886B04CC3C0CAB6DF497254 /* ZNScreenRoomDetail.swift in Sources */,
+				5981754426F4697328BDF365 /* ZNScreenNook.swift in Sources */,
+				99717239A4424D147D5696E1 /* ZNScreenSettings.swift in Sources */,
+				3C0367B8D1ACC1F41D14EDF1 /* ZNScreenAbout.swift in Sources */,
+				5B0902112F21E0E4F2C910F5 /* ZNScreenPrivacy.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		W7000050SRC /* Sources */ = {
+		EB1CD8A8144B844CC5393084 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				W1000050BF /* ZwouftNussReviewDemoTests.swift in Sources */,
-				W1000051BF /* ReviewDemoRecordSignals.swift in Sources */,
+				35DAEAFF35311B59CCA2B6E2 /* ZwouftNussReviewDemoTests.swift in Sources */,
+				ACBD161D30B5D45ECB61F14A /* ReviewDemoRecordSignals.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
-		RA0000000000000000000001 /* Debug */ = {
+		77CE1D5F4C4234832282A512 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -420,7 +465,7 @@
 			};
 			name = Debug;
 		};
-		RA0000000000000000000002 /* Release */ = {
+		451397299071F635225B10E5 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -435,7 +480,7 @@
 			};
 			name = Release;
 		};
-		RA0000000000000000000003 /* Debug */ = {
+		570723399A69A144B01FCEA8 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APP_DISPLAY_NAME = ZwouftNuss;
@@ -455,7 +500,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zwouftnuss.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -463,10 +508,18 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-Wl,-needed_framework,AdjustSigSdk",
+					"-weak_framework",
+					AdSupport,
+					"-weak_framework",
+					AdServices,
+				);
 			};
 			name = Debug;
 		};
-		RA0000000000000000000004 /* Release */ = {
+		56F80C417B54A61D061FC5FE /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				APP_DISPLAY_NAME = ZwouftNuss;
@@ -483,7 +536,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.zwouftnuss.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -491,10 +544,18 @@
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = 1;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-Wl,-needed_framework,AdjustSigSdk",
+					"-weak_framework",
+					AdSupport,
+					"-weak_framework",
+					AdServices,
+				);
 			};
 			name = Release;
 		};
-		WA0000505 /* Debug */ = {
+		79D4D88F82B54C298C7F7157 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
@@ -517,7 +578,7 @@
 			};
 			name = Debug;
 		};
-		WA0000506 /* Release */ = {
+		0582983B186D15E39FE1D8E2 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CLANG_ENABLE_MODULES = YES;
@@ -543,34 +604,34 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		R80000000000000000000001 /* Build configuration list for PBXProject "ZwouftNuss" */ = {
+		D19AAC74776ECB9EA62B9154 /* Build configuration list for PBXProject "ZwouftNuss" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				RA0000000000000000000001 /* Debug */,
-				RA0000000000000000000002 /* Release */,
+				77CE1D5F4C4234832282A512 /* Debug */,
+				451397299071F635225B10E5 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		R80000000000000000000003 /* Build configuration list for PBXNativeTarget "ZwouftNuss" */ = {
+		89253F4083CC840DB03B5E23 /* Build configuration list for PBXNativeTarget "ZwouftNuss" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				RA0000000000000000000003 /* Debug */,
-				RA0000000000000000000004 /* Release */,
+				570723399A69A144B01FCEA8 /* Debug */,
+				56F80C417B54A61D061FC5FE /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		W8000050TCL /* Build configuration list for PBXNativeTarget "ZwouftNussUITests" */ = {
+		313D6C3FDC5EF61515F0C4E1 /* Build configuration list for PBXNativeTarget "ZwouftNussUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				WA0000505 /* Debug */,
-				WA0000506 /* Release */,
+				79D4D88F82B54C298C7F7157 /* Debug */,
+				0582983B186D15E39FE1D8E2 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
 	};
-	rootObject = R90000000000000000000001 /* Project object */;
+	rootObject = C69D6914580DDCF94B1E6B1D /* Project object */;
 }

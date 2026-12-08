@@ -6,10 +6,16 @@ struct QuevBruillApp: App {
 
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var store = TuneStore()
-    @StateObject private var hubClient = ChordTuner307DHubClient()
+    @StateObject private var hubClient: ChordTuner307DHubClient
     @State private var wasBackground = false
     @State private var hasPerformedInitialSync = false
     @State private var lastSyncAt: Date?
+
+    init() {
+        let hub = ChordTuner307DHubClient()
+        _hubClient = StateObject(wrappedValue: hub)
+        ChordTuner307DAdjustTracker.shared.start(externalDeviceId: hub.stableDeviceId())
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -26,10 +32,15 @@ struct QuevBruillApp: App {
             .environmentObject(hubClient)
             .environment(\.locale, Locale(identifier: "en_US"))
             .accentColor(AppColor.accent)
+            .onReceive(ChordTuner307DAdjustTracker.shared.$currentAdid) { adid in
+                hubClient.updateAdjustAdid(adid)
+            }
             .task {
                 guard !hasPerformedInitialSync else { return }
                 hasPerformedInitialSync = true
                 lastSyncAt = Date()
+                let initialAdid = await ChordTuner307DAdjustTracker.shared.waitForInitialAdid(timeoutMs: 1000)
+                hubClient.updateAdjustAdid(initialAdid)
                 _ = try? await hubClient.syncWorkspace()
             }
             .onChange(of: scenePhase) { newPhase in

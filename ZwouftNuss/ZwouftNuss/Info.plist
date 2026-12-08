@@ -28,6 +28,8 @@
 	<string>Line up wall corners and furniture sightlines with the horizon guide inside ZwouftNuss Room Planner.</string>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Sample ambient room decibel levels and clap echo decay while planning soft furnishings.</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Allow ZwouftNuss to measure app install campaigns and improve furniture planning recommendations. Declining keeps all offline room tools fully available.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UISupportedInterfaceOrientations</key>
