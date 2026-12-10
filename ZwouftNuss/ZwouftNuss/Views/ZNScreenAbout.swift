@@ -19,7 +19,7 @@ struct ZNScreenAbout: View {
                 )
                 aboutBlock(
                     title: "Privacy and data",
-                    body: "Your room dimensions and furniture catalog stay locally on your iPhone in CoreData without requiring an account. Optional reference guides connect to zwouftnuss.com, and the Adjust SDK measures app install attribution subject to your iOS App Tracking Transparency choice."
+                    body: "Your rooms, dimensions, and furniture pieces stay locally on your iPhone in CoreData without requiring an account, unless you explicitly tap Sync Snapshot in Room Planner—which sends only your room and piece counts over HTTPS to zwouftnuss.com. Optional studio reference guides also load from zwouftnuss.com, and the Adjust SDK measures app install attribution subject to your iOS App Tracking Transparency choice."
                 )
                 aboutBlock(
                     title: "Limitations",

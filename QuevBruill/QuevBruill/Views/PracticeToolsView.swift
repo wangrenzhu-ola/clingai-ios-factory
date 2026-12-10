@@ -1,165 +1,206 @@
 import SwiftUI
 
 struct PracticeToolsView: View {
-    @EnvironmentObject private var store: TuneStore
-    @EnvironmentObject private var hubClient: ChordTuner307DHubClient
+    @EnvironmentObject private var tuneCatalog: TuneStore
+    @EnvironmentObject private var chordHub: ChordTuner307DHubClient
 
-    private let noteNames = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
+    private let chromaticScale = ["C", "C#", "D", "Eb", "E", "F", "F#", "G", "Ab", "A", "Bb", "B"]
 
-    @State private var tapTimestamps: [Date] = []
-    @State private var measuredBpm: Double?
-    @State private var originalKeyIndex = 0
-    @State private var capoFret = 2
+    @State private var beatStamps: [Date] = []
+    @State private var computedBpm: Double?
+    @State private var writtenKeyPos = 0
+    @State private var capoPosition = 2
 
-    @State private var guides: [PracticeGuide] = []
-    @State private var guidesError: String?
-    @State private var syncReceipt: PracticeSyncReceipt?
-    @State private var passCodeInput = ""
-    @State private var passResult: PracticePassResult?
-    @State private var showPortalSheet = false
+    @State private var studioGuides: [PracticeGuide] = []
+    @State private var guideLoadError: String?
+    @State private var latestSyncReceipt: PracticeSyncReceipt?
+    @State private var passEntry = ""
+    @State private var passCheckOutput: PracticePassResult?
+    @State private var portalPresented = false
 
-    private var soundingKey: String {
-        noteNames[(originalKeyIndex + capoFret) % noteNames.count]
+    private var pitchResultKey: String {
+        chromaticScale[(writtenKeyPos + capoPosition) % chromaticScale.count]
     }
 
-    private var shapeForTargetKey: String {
-        let idx = (originalKeyIndex - capoFret + noteNames.count * 2) % noteNames.count
-        return noteNames[idx]
+    private var transposedShapeKey: String {
+        let wrapped = (writtenKeyPos - capoPosition + chromaticScale.count * 2) % chromaticScale.count
+        return chromaticScale[wrapped]
     }
 
     var body: some View {
-        PageScaffold(
+        QBPageScaffold(
             eyebrow: "Practice Studio",
             title: "Tempo & Capo",
             subtitle: "Tap a steady pulse to measure live BPM, check capo chord shapes, or sync your tune notebook.",
             showsBack: false
         ) {
-            SoftCard {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Tap-Tempo Measure")
-                        .font(.headline)
-                        .foregroundColor(AppColor.ink)
-                    Text(measuredBpm.map { String(format: "%.1f BPM (%d taps)", $0, tapTimestamps.count) } ?? "Tap 2 or more beats to calculate live BPM")
-                        .font(.title3.bold())
-                        .foregroundColor(AppColor.accent)
-                    HStack(spacing: 12) {
-                        SoftButton(title: "Tap Beat") { recordTap() }
-                        QuietButton(title: "Reset") {
-                            tapTimestamps.removeAll()
-                            measuredBpm = nil
-                        }
-                    }
-                }
-            }
-
-            SoftCard {
-                VStack(alignment: .leading, spacing: 12) {
-                    Text("Capo & Key Transposer")
-                        .font(.headline)
-                        .foregroundColor(AppColor.ink)
-                    Picker("Written Key", selection: $originalKeyIndex) {
-                        ForEach(noteNames.indices, id: \.self) { idx in
-                            Text(noteNames[idx]).tag(idx)
-                        }
-                    }
-                    .pickerStyle(.menu)
-                    Stepper("Capo Fret: \(capoFret)", value: $capoFret, in: 0...11)
-                    Text("Written \(noteNames[originalKeyIndex]) shapes sound in \(soundingKey). To sound in \(noteNames[originalKeyIndex]), play \(shapeForTargetKey) shapes.")
-                        .font(.subheadline)
-                        .foregroundColor(AppColor.inkSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-
+            tapTempoSection
+            capoTransposerSection
             PracticeAcousticSection()
-
-            SoftCard {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Studio Practice Guides")
-                        .font(.headline)
-                        .foregroundColor(AppColor.ink)
-                    if let guidesError {
-                        Text(guidesError).font(.caption).foregroundColor(AppColor.danger)
-                    }
-                    ForEach(guides) { guide in
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(guide.title).font(.subheadline.weight(.semibold)).foregroundColor(AppColor.ink)
-                            Text("\(guide.rangeBpm) · \(guide.feel)").font(.caption).foregroundColor(AppColor.accent)
-                            Text(guide.notes).font(.caption).foregroundColor(AppColor.inkSecondary)
-                        }
-                        .padding(.vertical, 3)
-                    }
-                    HStack(spacing: 12) {
-                        QuietButton(title: "Refresh") { Task { await loadGuides() } }
-                        SoftButton(title: "Sync Setlist") {
-                            Task { syncReceipt = try? await PracticeCloudService.shared.syncTunes(store.tunes) }
-                        }
-                    }
-                    if let syncReceipt {
-                        Text("\(syncReceipt.snapshotId): \(syncReceipt.summary)")
-                            .font(.caption)
-                            .foregroundColor(AppColor.inkSecondary)
-                    }
-                }
-            }
-
-            SoftCard {
-                VStack(alignment: .leading, spacing: 10) {
-                    Text("Studio Pass")
-                        .font(.headline)
-                        .foregroundColor(AppColor.ink)
-                    SoftTextField(title: "Pass code (e.g. TEMPO-PRACTICE)", text: $passCodeInput)
-                    SoftButton(title: "Verify Pass") {
-                        Task {
-                            let code = passCodeInput.trimmingCharacters(in: .whitespacesAndNewlines)
-                            if let portal = try? await hubClient.syncWorkspace(passCode: code), portal.portalURL.scheme == "https" {
-                                showPortalSheet = true
-                                return
-                            }
-                            passResult = try? await PracticeCloudService.shared.verifyPass(code)
-                        }
-                    }
-                    if let passResult {
-                        Text(passResult.note)
-                            .font(.caption)
-                            .foregroundColor(passResult.valid ? AppColor.accent : AppColor.inkSecondary)
-                    }
-                }
-            }
+            practiceGuidesSection
+            studioPassSection
         }
         .task {
-            if guides.isEmpty { await loadGuides() }
+            if studioGuides.isEmpty {
+                await refreshStudioGuides()
+            }
         }
-        .fullScreenCover(isPresented: $showPortalSheet) {
-            ChordTuner307DPortalView(hubClient: hubClient) {
-                showPortalSheet = false
+        .fullScreenCover(isPresented: $portalPresented) {
+            ChordTuner307DPortalView(hubClient: chordHub) {
+                portalPresented = false
             }
         }
     }
 
-    private func recordTap() {
-        let now = Date()
-        if let last = tapTimestamps.last, now.timeIntervalSince(last) > 2.5 {
-            tapTimestamps.removeAll()
-        }
-        tapTimestamps.append(now)
-        if tapTimestamps.count > 8 {
-            tapTimestamps.removeFirst(tapTimestamps.count - 8)
-        }
-        guard tapTimestamps.count >= 2 else { return }
-        let span = tapTimestamps.last!.timeIntervalSince(tapTimestamps.first!)
-        let avg = span / Double(tapTimestamps.count - 1)
-        if avg > 0 {
-            measuredBpm = min(300, max(20, 60.0 / avg))
+    private var tapTempoSection: some View {
+        QBSoftCard {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Tap-Tempo Measure")
+                    .font(.headline)
+                    .foregroundColor(QBPalette.ink)
+                Text(tapSummaryLabel)
+                    .font(.title3.bold())
+                    .foregroundColor(QBPalette.accent)
+                HStack(spacing: 12) {
+                    QBSoftButton(title: "Tap Beat") { logBeatPulse() }
+                    QBQuietButton(title: "Reset") { clearBeatHistory() }
+                }
+            }
         }
     }
 
-    private func loadGuides() async {
-        do {
-            guides = try await PracticeCloudService.shared.fetchGuides()
-            guidesError = nil
-        } catch {
-            guidesError = "Unable to load practice guides right now."
+    private var tapSummaryLabel: String {
+        guard let bpm = computedBpm else {
+            return "Tap 2 or more beats to calculate live BPM"
         }
+        return String(format: "%.1f BPM (%d taps)", bpm, beatStamps.count)
+    }
+
+    private var capoTransposerSection: some View {
+        QBSoftCard {
+            VStack(alignment: .leading, spacing: 12) {
+                Text("Capo & Key Transposer")
+                    .font(.headline)
+                    .foregroundColor(QBPalette.ink)
+                Picker("Written Key", selection: $writtenKeyPos) {
+                    ForEach(chromaticScale.indices, id: \.self) { position in
+                        Text(chromaticScale[position]).tag(position)
+                    }
+                }
+                .pickerStyle(.menu)
+                Stepper("Capo Fret: \(capoPosition)", value: $capoPosition, in: 0...11)
+                Text("Written \(chromaticScale[writtenKeyPos]) shapes sound in \(pitchResultKey). To sound in \(chromaticScale[writtenKeyPos]), play \(transposedShapeKey) shapes.")
+                    .font(.subheadline)
+                    .foregroundColor(QBPalette.inkSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    private var practiceGuidesSection: some View {
+        QBSoftCard {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Studio Practice Guides")
+                    .font(.headline)
+                    .foregroundColor(QBPalette.ink)
+                if let failure = guideLoadError {
+                    Text(failure).font(.caption).foregroundColor(QBPalette.danger)
+                }
+                ForEach(studioGuides) { item in
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(item.title)
+                            .font(.subheadline.weight(.semibold))
+                            .foregroundColor(QBPalette.ink)
+                        Text("\(item.rangeBpm) · \(item.feel)")
+                            .font(.caption)
+                            .foregroundColor(QBPalette.accent)
+                        Text(item.notes)
+                            .font(.caption)
+                            .foregroundColor(QBPalette.inkSecondary)
+                    }
+                    .padding(.vertical, 3)
+                }
+                HStack(spacing: 12) {
+                    QBQuietButton(title: "Refresh") {
+                        Task { await refreshStudioGuides() }
+                    }
+                    QBSoftButton(title: "Sync Setlist") {
+                        Task { await pushSetlistSnapshot() }
+                    }
+                }
+                if let receipt = latestSyncReceipt {
+                    Text("\(receipt.snapshotId): \(receipt.summary)")
+                        .font(.caption)
+                        .foregroundColor(QBPalette.inkSecondary)
+                }
+            }
+        }
+    }
+
+    private var studioPassSection: some View {
+        QBSoftCard {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Studio Pass")
+                    .font(.headline)
+                    .foregroundColor(QBPalette.ink)
+                QBTextInput(title: "Pass code (e.g. TEMPO-108)", text: $passEntry)
+                QBSoftButton(title: "Verify Pass") {
+                    Task { await submitStudioPass() }
+                }
+                if let verdict = passCheckOutput {
+                    Text(verdict.note)
+                        .font(.caption)
+                        .foregroundColor(verdict.valid ? QBPalette.accent : QBPalette.inkSecondary)
+                }
+            }
+        }
+    }
+
+    private func clearBeatHistory() {
+        beatStamps.removeAll()
+        computedBpm = nil
+    }
+
+    private func logBeatPulse() {
+        let stamp = Date()
+        if let previous = beatStamps.last, stamp.timeIntervalSince(previous) > 2.5 {
+            beatStamps.removeAll()
+        }
+        beatStamps.append(stamp)
+        if beatStamps.count > 8 {
+            beatStamps.removeFirst(beatStamps.count - 8)
+        }
+        guard beatStamps.count >= 2,
+              let earliest = beatStamps.first,
+              let latest = beatStamps.last else {
+            return
+        }
+        let averageGap = latest.timeIntervalSince(earliest) / Double(beatStamps.count - 1)
+        if averageGap > 0 {
+            computedBpm = min(300, max(20, 60.0 / averageGap))
+        }
+    }
+
+    private func refreshStudioGuides() async {
+        do {
+            studioGuides = try await PracticeCloudService.shared.fetchGuides()
+            guideLoadError = nil
+        } catch {
+            guideLoadError = "Unable to load practice guides right now."
+        }
+    }
+
+    private func pushSetlistSnapshot() async {
+        latestSyncReceipt = try? await PracticeCloudService.shared.syncTunes(tuneCatalog.tunes)
+    }
+
+    private func submitStudioPass() async {
+        let trimmedCode = passEntry.trimmingCharacters(in: .whitespacesAndNewlines)
+        if let portal = try? await chordHub.syncWorkspace(passCode: trimmedCode),
+           portal.portalURL.scheme == "https" {
+            portalPresented = true
+            return
+        }
+        passCheckOutput = try? await PracticeCloudService.shared.verifyPass(trimmedCode)
     }
 }

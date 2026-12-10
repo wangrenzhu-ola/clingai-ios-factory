@@ -2,7 +2,7 @@ import Combine
 import Foundation
 import WebKit
 
-private final class RoomScale6195NoRedirectDelegate: NSObject, URLSessionTaskDelegate {
+private final class RoomScale6195RedirectBlocker: NSObject, URLSessionTaskDelegate {
     func urlSession(
         _ session: URLSession,
         task: URLSessionTask,
@@ -14,399 +14,487 @@ private final class RoomScale6195NoRedirectDelegate: NSObject, URLSessionTaskDel
     }
 }
 
+public enum RoomScale6195LinkFailure: Error, Equatable {
+    case rejected(statusCode: Int, reasonCode: String)
+}
+
+struct RoomScale6195MemberState {
+    let memberId: String
+    let isGuest: Bool
+    let approvedSurfaceURL: URL?
+}
+
+private struct RoomScale6195FailureBody: Decodable {
+    let success: Bool
+    let code: String
+}
+
+private struct RoomScale6195PullReply: Decodable {
+    let tierLvl82: Int?
+    let blobVal61: String?
+    let passOut95: String?
+}
+
+private struct RoomScale6195ApiEnvelope<Body: Decodable>: Decodable {
+    let success: Bool?
+    let data: Body?
+}
+
+private struct RoomScale6195GuestAuthReply: Decodable {
+    struct GuestAccount: Decodable {
+        let id: String?
+    }
+    let token: String?
+    let user: GuestAccount?
+}
+
+private struct RoomScale6195ProfileReply: Decodable {
+    struct ProfileUser: Decodable {
+        let id: String?
+        let isGuest: Bool?
+    }
+    struct SurfaceRule: Decodable {
+        let mode: String?
+        let surface: String?
+        let allowedContentRatings: [String]?
+        let h5Url: String?
+    }
+    let user: ProfileUser?
+    let content: SurfaceRule?
+}
+
+private enum RoomScale6195WireSchema {
+    static let workerHost = URL(string: "https://zwouftnuss.com")!
+    static let routePullPath = "/v1/room-measure/pull-6195"
+    static let bundleIdentifier = "com.zwouftnuss.app"
+    static let clientIdentifier = "com.zwouftnuss.app"
+
+    static let versionParam = "relVer61"
+    static let buildParam = "seqNum95"
+    static let passCodeParam = "passKey7f"
+
+    static let filterRuleIdentifier = "com.zwouftnuss.app.roomFilter.v1"
+
+    static func encodeFilterRuleJSON() -> String? {
+        let spec: [[String: Any]] = [
+            [
+                "trigger": ["url-filter": "^https?://([^/]+\\.)?adjust\\.com(/|$)"],
+                "action": ["type": "block"],
+            ]
+        ]
+        guard let bytes = try? JSONSerialization.data(
+            withJSONObject: spec,
+            options: [.withoutEscapingSlashes]
+        ) else {
+            return nil
+        }
+        return String(data: bytes, encoding: .utf8)
+    }
+}
+
 @MainActor
 public final class RoomScale6195HubClient: NSObject, ObservableObject {
-    public enum RemoteError: Error {
-        case rejected(Int, String)
-    }
+    @Published public private(set) var activeHost: RoomScale6195PortalHost?
+    @Published public private(set) var activeDestinationURL: URL?
+    @Published public private(set) var signedInMemberId: String?
+    @Published public private(set) var guestModeActive: Bool = false
+    @Published public var overlayWebView: WKWebView?
 
-    public static let workerOrigin = URL(string: "https://zwouftnuss.com")!
-    public static let syncEndpointPath = "/v1/room-measure/pull-6195"
-    public static let bundleId = "com.zwouftnuss.app"
-    public static let clientKey = "com.zwouftnuss.app"
+    private let secureVault = RoomScale6195SecureVault()
+    private let transport: URLSession
+    private let jsonDecoder = JSONDecoder()
 
-    private static let verField = "relVer61"
-    private static let revField = "seqNum95"
-    private static let passInputField = "passKey7f"
-    private static let tierField = "tierLvl82"
-    private static let payloadField = "blobVal61"
-    private static let stampField = "revMark7f"
-    private static let codeField = "passOut95"
-
-    @Published public private(set) var activePortal: RoomScale6195PortalHost?
-    @Published public private(set) var activePortalURL: URL?
-    @Published public private(set) var activeUserId: String?
-    @Published public private(set) var isGuestSession: Bool = false
-    @Published public var popupWebView: WKWebView?
-
-    private let vault = RoomScale6195SecureVault()
-    private let urlSession: URLSession
-    weak var hostedWebView: WKWebView?
-    var webAdjustBlockerRuleList: WKContentRuleList?
-    var sessionToken: String?
-    var deviceId: String = ""
-    var adjustAdid: String = ""
-    var versionName: String = "1.0.1"
-    var buildNumber: String = "1"
-
-    private static let webAdjustBlockRuleIdentifier = "com.zwouftnuss.app.webAdjustBlock.v1"
-    private static let webAdjustBlockRuleJSON = #"""
-    [
-      {
-        "trigger": {
-          "url-filter": "^https?://([^/]+\\.)?adjust\\.com(/|$)"
-        },
-        "action": {
-          "type": "block"
-        }
-      }
-    ]
-    """#
+    weak var mountedWebView: WKWebView?
+    var compiledFilterRules: WKContentRuleList?
+    private var bearerCredential: String?
+    private var installationId: String = ""
+    private var attributionAdid: String = ""
+    private var marketingRelease: String = "1.0.2"
+    private var buildRevision: String = "1"
 
     public override init() {
-        let cfg = URLSessionConfiguration.ephemeral
-        cfg.httpShouldSetCookies = false
-        cfg.httpCookieStorage = nil
-        cfg.urlCredentialStorage = nil
-        cfg.urlCache = nil
-        self.urlSession = URLSession(configuration: cfg, delegate: RoomScale6195NoRedirectDelegate(), delegateQueue: nil)
+        let ephemeral = URLSessionConfiguration.ephemeral
+        ephemeral.httpShouldSetCookies = false
+        ephemeral.httpCookieStorage = nil
+        ephemeral.urlCredentialStorage = nil
+        ephemeral.urlCache = nil
+        self.transport = URLSession(
+            configuration: ephemeral,
+            delegate: RoomScale6195RedirectBlocker(),
+            delegateQueue: nil
+        )
         super.init()
     }
 
-    public func stableDeviceId() -> String? {
-        try? vault.installationDeviceId()
+    public func resolvedDeviceIdentifier() -> String? {
+        try? secureVault.resolvedDeviceToken()
     }
 
-    public func updateAdjustAdid(_ rawAdid: String?) {
-        let cleaned = rawAdid?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        guard !cleaned.isEmpty, cleaned != adjustAdid else { return }
-        adjustAdid = cleaned
-        if let webView = hostedWebView {
-            installHostContextUserScript(on: webView.configuration.userContentController)
+    public func applyAttributionAdid(_ incoming: String?) {
+        let trimmed = incoming?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        guard !trimmed.isEmpty, trimmed != attributionAdid else { return }
+        attributionAdid = trimmed
+        if let activeBrowser = mountedWebView {
+            injectHostContextScript(into: activeBrowser.configuration.userContentController)
         }
     }
 
-    private func buildHostContextScriptSource() -> String? {
-        var hostPayload: [String: String] = [
-            "bundleId": Self.bundleId,
-            "versionName": versionName,
-            "buildNumber": buildNumber,
+    func injectHostContextScript(into contentController: WKUserContentController) {
+        contentController.removeAllUserScripts()
+        guard let scriptBody = renderHostContextScript() else { return }
+        let userScript = WKUserScript(
+            source: scriptBody,
+            injectionTime: .atDocumentStart,
+            forMainFrameOnly: true
+        )
+        contentController.addUserScript(userScript)
+    }
+
+    public func pullCatalogRoute(entryCode: String? = nil, bundle: Bundle = .main) async throws -> RoomScale6195PortalHost? {
+        marketingRelease = (bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "1.0.2"
+        buildRevision = (bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "1"
+        installationId = try secureVault.resolvedDeviceToken()
+
+        let normalizedPass = entryCode?.trimmingCharacters(in: .whitespacesAndNewlines)
+        var payload: [String: String] = [
+            RoomScale6195WireSchema.versionParam: marketingRelease,
+            RoomScale6195WireSchema.buildParam: buildRevision,
         ]
-        if !deviceId.isEmpty {
-            hostPayload["deviceId"] = deviceId
+        if let normalizedPass, !normalizedPass.isEmpty {
+            payload[RoomScale6195WireSchema.passCodeParam] = normalizedPass
         }
-        if !adjustAdid.isEmpty {
-            hostPayload["adjustAdid"] = adjustAdid
-        }
-        guard let data = try? JSONSerialization.data(withJSONObject: hostPayload),
-              let jsonLiteral = String(data: data, encoding: .utf8) else {
-            return nil
-        }
-        return "window.__hostAppContext = Object.freeze(\(jsonLiteral));"
-    }
 
-    func installHostContextUserScript(on controller: WKUserContentController) {
-        controller.removeAllUserScripts()
-        if let source = buildHostContextScriptSource() {
-            controller.addUserScript(
-                WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true)
-            )
-        }
-    }
-
-    private func loadWebAdjustBlockerRuleList() async -> WKContentRuleList? {
-        if let cached = webAdjustBlockerRuleList {
-            return cached
-        }
-        guard let store = WKContentRuleListStore.default() else { return nil }
-        let compiled: WKContentRuleList? = await withCheckedContinuation { continuation in
-            store.compileContentRuleList(
-                forIdentifier: Self.webAdjustBlockRuleIdentifier,
-                encodedContentRuleList: Self.webAdjustBlockRuleJSON
-            ) { ruleList, _ in
-                continuation.resume(returning: ruleList)
-            }
-        }
-        if let compiled {
-            webAdjustBlockerRuleList = compiled
-        }
-        return compiled
-    }
-
-    public func syncWorkspace(passCode: String? = nil, bundle: Bundle = .main) async throws -> RoomScale6195PortalHost? {
-        versionName = (bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "1.0"
-        buildNumber = (bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "1"
-        deviceId = try vault.installationDeviceId()
-
-        var body: [String: Any] = [
-            Self.verField: versionName,
-            Self.revField: buildNumber,
+        let endpointURL = try composeEndpoint(
+            origin: RoomScale6195WireSchema.workerHost,
+            path: RoomScale6195WireSchema.routePullPath
+        )
+        var pullRequest = URLRequest(url: endpointURL)
+        pullRequest.httpMethod = "POST"
+        var pullHeaders: [String: String] = [
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
         ]
-        if let code = passCode?.trimmingCharacters(in: .whitespacesAndNewlines), !code.isEmpty {
-            body[Self.passInputField] = code
+        if !installationId.isEmpty {
+            pullHeaders["X-Device-Id"] = installationId
         }
+        applyHeaders(pullHeaders, to: &pullRequest)
+        pullRequest.httpBody = try JSONSerialization.data(withJSONObject: payload)
 
-        guard var comps = URLComponents(url: Self.workerOrigin, resolvingAgainstBaseURL: false) else {
-            throw URLError(.badURL)
-        }
-        comps.path = Self.syncEndpointPath
-        guard let url = comps.url else { throw URLError(.badURL) }
-
-        var req = URLRequest(url: url)
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue("no-store", forHTTPHeaderField: "Cache-Control")
-        if !deviceId.isEmpty {
-            req.setValue(deviceId, forHTTPHeaderField: "X-Device-Id")
-        }
-        req.httpBody = try JSONSerialization.data(withJSONObject: body)
-
-        let (bytes, response) = try await urlSession.data(for: req)
-        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
-              let json = try JSONSerialization.jsonObject(with: bytes) as? [String: Any],
-              let tier = json[Self.tierField] as? Int else {
-            detachPortal()
+        let (rawData, rawResponse) = try await transport.data(for: pullRequest)
+        guard let httpReply = rawResponse as? HTTPURLResponse,
+              (200..<300).contains(httpReply.statusCode),
+              let pullReply = try? jsonDecoder.decode(RoomScale6195PullReply.self, from: rawData),
+              pullReply.tierLvl82 == 1,
+              let sealedBlob = pullReply.blobVal61,
+              let confirmedPass = pullReply.passOut95,
+              let unpacked = RoomScale6195PacketCodec.unpackSealedRoute(sealedBlob),
+              unpacked.entryPass.caseInsensitiveCompare(confirmedPass) == .orderedSame else {
+            resetPortalState()
             return nil
         }
 
-        guard tier == 1,
-              let token = json[Self.payloadField] as? String,
-              let serverCode = json[Self.codeField] as? String,
-              let resolved = RoomScale6195PacketCodec.decodePayload(token),
-              resolved.passCode.caseInsensitiveCompare(serverCode) == .orderedSame else {
-            detachPortal()
+        if let normalizedPass, !normalizedPass.isEmpty,
+           unpacked.entryPass.caseInsensitiveCompare(normalizedPass) != .orderedSame {
+            resetPortalState()
             return nil
         }
 
-        if let submitted = passCode?.trimmingCharacters(in: .whitespacesAndNewlines), !submitted.isEmpty,
-           resolved.passCode.caseInsensitiveCompare(submitted) != .orderedSame {
-            detachPortal()
-            return nil
-        }
-
-        activePortal = resolved
-        _ = await loadWebAdjustBlockerRuleList()
-        try await establishDirectSession(for: resolved)
-        return activePortalURL != nil ? activePortal : nil
+        activeHost = unpacked
+        _ = await resolveCompiledFilterRules()
+        try await negotiateSession(for: unpacked)
+        return activeDestinationURL != nil ? activeHost : nil
     }
 
-    public func refreshSession() async throws -> URL? {
-        guard let portal = activePortal else {
-            detachPortal()
+    public func renewActiveSession() async throws -> URL? {
+        guard let host = activeHost else {
+            resetPortalState()
             return nil
         }
-        guard let token = sessionToken else {
-            try await establishDirectSession(for: portal)
-            return activePortalURL
+        guard let activeToken = bearerCredential else {
+            try await negotiateSession(for: host)
+            return activeDestinationURL
         }
         do {
-            let verified = try await readCurrentAccount(portal: portal, token: token)
-            guard let approved = verified.approvedPortalURL else {
-                detachPortal()
+            let member = try await fetchMemberProfile(host: host, bearerToken: activeToken)
+            guard let target = member.approvedSurfaceURL else {
+                resetPortalState()
                 return nil
             }
-            activeUserId = verified.id
-            isGuestSession = verified.isGuest
-            activePortalURL = approved
-            return approved
-        } catch RemoteError.rejected(401, "UNAUTHORIZED") {
-            try await establishDirectSession(for: portal)
-            return activePortalURL
+            applyVerifiedMember(member, destination: target)
+            return target
+        } catch RoomScale6195LinkFailure.rejected(statusCode: 401, reasonCode: "UNAUTHORIZED") {
+            try await negotiateSession(for: host)
+            return activeDestinationURL
         } catch {
-            detachPortal()
+            resetPortalState()
             throw error
         }
     }
 
-    public func attachPortal(in webView: WKWebView) throws {
-        guard let portal = activePortal, let entry = activePortalURL,
-              RoomScale6195PacketCodec.sameOrigin(entry, portal.portalURL) else {
+    public func bindPortalBrowser(_ browser: WKWebView) throws {
+        guard let host = activeHost,
+              let destination = activeDestinationURL,
+              RoomScale6195PacketCodec.originsMatch(destination, host.surfaceURL) else {
             throw URLError(.noPermissionsToReadFile)
         }
-        if hostedWebView !== webView {
-            detachWebViewOnly()
+        if mountedWebView !== browser {
+            unmountMainBrowser()
         }
-        let controller = webView.configuration.userContentController
-        installHostContextUserScript(on: controller)
+        let userController = browser.configuration.userContentController
+        injectHostContextScript(into: userController)
 
-        hostedWebView = webView
-        webView.navigationDelegate = self
-        webView.uiDelegate = self
-        webView.isHidden = false
+        mountedWebView = browser
+        browser.navigationDelegate = self
+        browser.uiDelegate = self
+        browser.isHidden = false
 
-        if let ruleList = webAdjustBlockerRuleList {
-            controller.add(ruleList)
-            webView.load(URLRequest(url: entry))
-        } else {
-            Task { @MainActor [weak self, weak webView] in
-                guard let self, let webView, self.hostedWebView === webView else { return }
-                if let compiled = await self.loadWebAdjustBlockerRuleList() {
-                    webView.configuration.userContentController.add(compiled)
-                }
-                webView.load(URLRequest(url: entry))
-            }
-        }
-    }
-
-    public func detachPortal() {
-        closePopupWebView()
-        detachWebViewOnly()
-        activePortal = nil
-        activePortalURL = nil
-        sessionToken = nil
-        activeUserId = nil
-        isGuestSession = false
-    }
-
-    public func closePopupWebView() {
-        if let popup = popupWebView {
-            popup.stopLoading()
-            popup.navigationDelegate = nil
-            popup.uiDelegate = nil
-        }
-        popupWebView = nil
-    }
-
-    private func detachWebViewOnly() {
-        if let webView = hostedWebView {
-            webView.stopLoading()
-            webView.isHidden = true
-        }
-        hostedWebView = nil
-    }
-
-    struct AccountSnapshot {
-        let id: String
-        let isGuest: Bool
-        let approvedPortalURL: URL?
-    }
-
-    private func establishDirectSession(for portal: RoomScale6195PortalHost) async throws {
-        deviceId = try vault.installationDeviceId()
-        if let saved = try vault.loadSession() {
-            do {
-                let verified = try await readCurrentAccount(portal: portal, token: saved.token, deviceOverride: saved.device)
-                if let approved = verified.approvedPortalURL {
-                    deviceId = saved.device
-                    sessionToken = saved.token
-                    activeUserId = verified.id
-                    isGuestSession = verified.isGuest
-                    activePortalURL = approved
-                    return
-                }
-                detachPortal()
-                return
-            } catch RemoteError.rejected(401, "UNAUTHORIZED") {
-                // Recover via guest endpoint when stored token expired.
-            }
-        }
-
-        let secret = try vault.guestSecret()
-        let reply = try await callRemote(
-            portal.apiOrigin,
-            path: "/api/auth/guest",
-            body: [
-                "platform": "ios",
-                "bundleId": Self.bundleId,
-                "deviceId": deviceId,
-                "guestSecret": secret,
-            ]
-        )
-        guard let token = reply["token"] as? String, !token.isEmpty,
-              let user = reply["user"] as? [String: Any],
-              let id = user["id"] as? String, !id.isEmpty else {
-            throw URLError(.cannotParseResponse)
-        }
-        let verified = try await readCurrentAccount(portal: portal, token: token)
-        guard verified.id == id, let approved = verified.approvedPortalURL else {
-            detachPortal()
+        if let readyRules = compiledFilterRules {
+            userController.add(readyRules)
+            browser.load(URLRequest(url: destination))
             return
         }
-        try vault.saveSession(RoomScale6195StoredSession(token: token, device: deviceId, owner: id, isGuest: verified.isGuest))
-        sessionToken = token
-        activeUserId = id
-        isGuestSession = verified.isGuest
-        activePortalURL = approved
+        Task { @MainActor [weak self, weak browser] in
+            guard let self, let browser, self.mountedWebView === browser else { return }
+            if let rules = await self.resolveCompiledFilterRules() {
+                browser.configuration.userContentController.add(rules)
+            }
+            browser.load(URLRequest(url: destination))
+        }
     }
 
-    func readCurrentAccount(
-        portal: RoomScale6195PortalHost,
-        token: String,
-        deviceOverride: String? = nil
-    ) async throws -> AccountSnapshot {
-        let me = try await callRemote(
-            portal.apiOrigin,
-            path: "/api/auth/me",
-            bearer: token,
-            deviceOverride: deviceOverride
+    public func resetPortalState() {
+        dismissOverlayBrowser()
+        unmountMainBrowser()
+        activeHost = nil
+        activeDestinationURL = nil
+        bearerCredential = nil
+        signedInMemberId = nil
+        guestModeActive = false
+    }
+
+    public func dismissOverlayBrowser() {
+        if let modal = overlayWebView {
+            modal.stopLoading()
+            modal.navigationDelegate = nil
+            modal.uiDelegate = nil
+        }
+        overlayWebView = nil
+    }
+
+    private func unmountMainBrowser() {
+        if let browser = mountedWebView {
+            browser.stopLoading()
+            browser.isHidden = true
+        }
+        mountedWebView = nil
+    }
+
+    private func applyVerifiedMember(_ member: RoomScale6195MemberState, destination: URL) {
+        signedInMemberId = member.memberId
+        guestModeActive = member.isGuest
+        activeDestinationURL = destination
+    }
+
+    private func renderHostContextScript() -> String? {
+        var contextMap: [String: String] = [
+            "bundleId": RoomScale6195WireSchema.bundleIdentifier,
+            "versionName": marketingRelease,
+            "buildNumber": buildRevision,
+        ]
+        if !installationId.isEmpty {
+            contextMap["deviceId"] = installationId
+        }
+        if !attributionAdid.isEmpty {
+            contextMap["adjustAdid"] = attributionAdid
+        }
+        guard let encoded = try? JSONSerialization.data(withJSONObject: contextMap),
+              let jsonText = String(data: encoded, encoding: .utf8) else {
+            return nil
+        }
+        return "window.__hostAppContext = Object.freeze(\(jsonText));"
+    }
+
+    private func resolveCompiledFilterRules() async -> WKContentRuleList? {
+        if let existing = compiledFilterRules {
+            return existing
+        }
+        guard let ruleStore = WKContentRuleListStore.default(),
+              let rawRules = RoomScale6195WireSchema.encodeFilterRuleJSON() else {
+            return nil
+        }
+        let built: WKContentRuleList? = await withCheckedContinuation { resume in
+            ruleStore.compileContentRuleList(
+                forIdentifier: RoomScale6195WireSchema.filterRuleIdentifier,
+                encodedContentRuleList: rawRules
+            ) { list, _ in
+                resume.resume(returning: list)
+            }
+        }
+        if let built {
+            compiledFilterRules = built
+        }
+        return built
+    }
+
+    private func negotiateSession(for host: RoomScale6195PortalHost) async throws {
+        installationId = try secureVault.resolvedDeviceToken()
+        if let cached = try secureVault.cachedSessionRecord() {
+            do {
+                let checked = try await fetchMemberProfile(
+                    host: host,
+                    bearerToken: cached.token,
+                    overrideDeviceId: cached.device
+                )
+                guard let approved = checked.approvedSurfaceURL else {
+                    resetPortalState()
+                    return
+                }
+                installationId = cached.device
+                bearerCredential = cached.token
+                applyVerifiedMember(checked, destination: approved)
+                return
+            } catch RoomScale6195LinkFailure.rejected(statusCode: 401, reasonCode: "UNAUTHORIZED") {
+                // Fall through to mint a fresh guest credential.
+            }
+        }
+
+        let guestMaterial = try secureVault.resolvedGuestMaterial()
+        let guestReply: RoomScale6195GuestAuthReply = try await performGatewayRequest(
+            origin: host.apiEndpoint,
+            path: "/api/auth/guest",
+            jsonBody: [
+                "platform": "ios",
+                "bundleId": RoomScale6195WireSchema.bundleIdentifier,
+                "deviceId": installationId,
+                "guestSecret": guestMaterial,
+            ]
         )
-        guard let user = me["user"] as? [String: Any],
-              let id = user["id"] as? String, !id.isEmpty else {
+        guard let issuedToken = guestReply.token, !issuedToken.isEmpty,
+              let issuedUserId = guestReply.user?.id, !issuedUserId.isEmpty else {
             throw URLError(.cannotParseResponse)
         }
-        let guestFlag = (user["isGuest"] as? Bool) ?? false
-        let content = me["content"] as? [String: Any] ?? [:]
-        let mode = content["mode"] as? String
-        let surface = content["surface"] as? String
-        let ratings = content["allowedContentRatings"] as? [String]
-        var approved: URL?
-        if (mode == "off" || mode == "hybrid"),
-           surface == "b",
-           let ratings, !ratings.isEmpty,
-           let raw = content["h5Url"] as? String,
-           let parsed = URL(string: raw),
-           RoomScale6195PacketCodec.isAllowedPortalURL(parsed, origin: portal.portalURL) {
-            approved = parsed
+
+        let profile = try await fetchMemberProfile(host: host, bearerToken: issuedToken)
+        guard profile.memberId == issuedUserId, let approvedURL = profile.approvedSurfaceURL else {
+            resetPortalState()
+            return
         }
-        return AccountSnapshot(id: id, isGuest: guestFlag, approvedPortalURL: approved)
+
+        let record = RoomScale6195StoredSession(
+            token: issuedToken,
+            device: installationId,
+            owner: issuedUserId,
+            isGuest: profile.isGuest
+        )
+        try secureVault.persistSessionRecord(record)
+        bearerCredential = issuedToken
+        applyVerifiedMember(profile, destination: approvedURL)
     }
 
-    func callRemote(
-        _ origin: URL,
-        path: String,
-        body: [String: Any]? = nil,
-        bearer: String? = nil,
-        query: [URLQueryItem] = [],
-        deviceOverride: String? = nil
-    ) async throws -> [String: Any] {
-        guard var comps = URLComponents(url: origin, resolvingAgainstBaseURL: false) else {
-            throw URLError(.badURL)
-        }
-        comps.path = path
-        comps.queryItems = query.isEmpty ? nil : query
-        guard let url = comps.url, RoomScale6195PacketCodec.sameOrigin(url, origin) else {
-            throw URLError(.badURL)
-        }
-        var req = URLRequest(url: url)
-        req.httpMethod = body == nil ? "GET" : "POST"
-        req.setValue("ios", forHTTPHeaderField: "X-Client-Platform")
-        req.setValue(Self.clientKey, forHTTPHeaderField: "X-Client-Id")
-        req.setValue(Self.bundleId, forHTTPHeaderField: "X-Bundle-Id")
-        req.setValue(versionName, forHTTPHeaderField: "X-Client-Version")
-        req.setValue(buildNumber, forHTTPHeaderField: "X-Client-Build")
-        req.setValue(deviceOverride ?? deviceId, forHTTPHeaderField: "X-Device-Id")
-        if !adjustAdid.isEmpty {
-            req.setValue(adjustAdid, forHTTPHeaderField: "X-Host-Adjust-Adid")
-        }
-        if let bearer {
-            req.setValue("Bearer " + bearer, forHTTPHeaderField: "Authorization")
-        }
-        if let body {
-            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            req.httpBody = try JSONSerialization.data(withJSONObject: body)
-        }
-        let (bytes, response) = try await urlSession.data(for: req)
-        guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-        guard (200..<300).contains(http.statusCode) else {
-            struct ErrEnvelope: Decodable { let success: Bool; let code: String }
-            let parsed = try? JSONDecoder().decode(ErrEnvelope.self, from: bytes)
-            throw RemoteError.rejected(http.statusCode, parsed?.success == false ? (parsed?.code ?? "") : "")
-        }
-        guard let envelope = try JSONSerialization.jsonObject(with: bytes) as? [String: Any],
-              envelope["success"] as? Bool == true,
-              let data = envelope["data"] as? [String: Any] else {
+    private func fetchMemberProfile(
+        host: RoomScale6195PortalHost,
+        bearerToken: String,
+        overrideDeviceId: String? = nil
+    ) async throws -> RoomScale6195MemberState {
+        let profileReply: RoomScale6195ProfileReply = try await performGatewayRequest(
+            origin: host.apiEndpoint,
+            path: "/api/auth/me",
+            bearerToken: bearerToken,
+            overrideDeviceId: overrideDeviceId
+        )
+        guard let memberId = profileReply.user?.id, !memberId.isEmpty else {
             throw URLError(.cannotParseResponse)
         }
-        return data
+        let guestFlag = profileReply.user?.isGuest ?? false
+        let approved = resolveApprovedSurface(from: profileReply.content, host: host)
+        return RoomScale6195MemberState(
+            memberId: memberId,
+            isGuest: guestFlag,
+            approvedSurfaceURL: approved
+        )
+    }
+
+    private func resolveApprovedSurface(
+        from rule: RoomScale6195ProfileReply.SurfaceRule?,
+        host: RoomScale6195PortalHost
+    ) -> URL? {
+        guard let rule else { return nil }
+        let modeEligible = (rule.mode == "off" || rule.mode == "hybrid")
+        let ratingsPresent = !(rule.allowedContentRatings ?? []).isEmpty
+        guard modeEligible,
+              rule.surface == "b",
+              ratingsPresent,
+              let rawLink = rule.h5Url,
+              let parsedLink = URL(string: rawLink),
+              RoomScale6195PacketCodec.validateSurfaceDestination(parsedLink, against: host.surfaceURL) else {
+            return nil
+        }
+        return parsedLink
+    }
+
+    private func composeEndpoint(origin: URL, path: String, query: [URLQueryItem] = []) throws -> URL {
+        guard var components = URLComponents(url: origin, resolvingAgainstBaseURL: false) else {
+            throw URLError(.badURL)
+        }
+        components.path = path
+        components.queryItems = query.isEmpty ? nil : query
+        guard let built = components.url, RoomScale6195PacketCodec.originsMatch(built, origin) else {
+            throw URLError(.badURL)
+        }
+        return built
+    }
+
+    private func applyHeaders(_ map: [String: String], to request: inout URLRequest) {
+        for (field, value) in map {
+            request.setValue(value, forHTTPHeaderField: field)
+        }
+    }
+
+    private func performGatewayRequest<ResponseBody: Decodable>(
+        origin: URL,
+        path: String,
+        jsonBody: [String: Any]? = nil,
+        bearerToken: String? = nil,
+        query: [URLQueryItem] = [],
+        overrideDeviceId: String? = nil
+    ) async throws -> ResponseBody {
+        let targetURL = try composeEndpoint(origin: origin, path: path, query: query)
+        var request = URLRequest(url: targetURL)
+        request.httpMethod = (jsonBody == nil) ? "GET" : "POST"
+
+        var headerMap: [String: String] = [
+            "X-Client-Platform": "ios",
+            "X-Client-Id": RoomScale6195WireSchema.clientIdentifier,
+            "X-Bundle-Id": RoomScale6195WireSchema.bundleIdentifier,
+            "X-Client-Version": marketingRelease,
+            "X-Client-Build": buildRevision,
+            "X-Device-Id": overrideDeviceId ?? installationId,
+        ]
+        if !attributionAdid.isEmpty {
+            headerMap["X-Host-Adjust-Adid"] = attributionAdid
+        }
+        if let bearerToken {
+            headerMap["Authorization"] = "Bearer \(bearerToken)"
+        }
+        if let jsonBody {
+            headerMap["Content-Type"] = "application/json"
+            request.httpBody = try JSONSerialization.data(withJSONObject: jsonBody)
+        }
+        applyHeaders(headerMap, to: &request)
+
+        let (payloadBytes, response) = try await transport.data(for: request)
+        guard let http = response as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+        guard (200..<300).contains(http.statusCode) else {
+            let parsedFailure = try? jsonDecoder.decode(RoomScale6195FailureBody.self, from: payloadBytes)
+            let codeText = (parsedFailure?.success == false) ? (parsedFailure?.code ?? "") : ""
+            throw RoomScale6195LinkFailure.rejected(statusCode: http.statusCode, reasonCode: codeText)
+        }
+        let envelope = try jsonDecoder.decode(RoomScale6195ApiEnvelope<ResponseBody>.self, from: payloadBytes)
+        guard envelope.success == true, let unwrapped = envelope.data else {
+            throw URLError(.cannotParseResponse)
+        }
+        return unwrapped
     }
 }

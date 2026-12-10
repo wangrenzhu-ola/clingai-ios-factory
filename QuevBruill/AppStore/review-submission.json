@@ -1,16 +1,20 @@
 {
   "schema_version": "review-submission.v1",
+  "app": "QuevBruill",
+  "bundle_id": "com.QuevBruill.app",
   "copy": {
     "name": "QuevBruill",
     "subtitle": "Chart Tempo & Capo Notebook",
     "promotional_text": "Time written song charts, measure live tap-tempo BPM, transpose capo chord shapes, and filter setlists offline.",
-    "description": "QuevBruill is a compact practice notebook for musicians and ensemble players. Save song tempos, time signatures, bar counts, and repeat structures to calculate exact chart runtimes. Use the Studio tab to tap live BPM pulses, transpose guitar capo shapes across keys, and copy filtered setlist summaries.",
+    "description": "QuevBruill: a practice notebook for musicians timing written charts.\n\nSave song tempos, bar counts, and repeat structures to calculate exact chart runtimes (for example, 32 bars in 4/4 at 120 BPM = 1 min 4 sec, 500 ms per quarter beat, 250 ms eighth, 125 ms sixteenth, 750 ms dotted quarter, 166.7 ms triplet). Compare tempo shifts across a 4-bar phrase or check how many full passes fit inside a 15-minute slot.\n\nUse the Studio tab to tap live BPM pulses, transpose guitar capo shapes across keys (frets 0 through 11), inspect sheet-music lighting in Stand View, check acoustic room dBFS levels, and copy filtered setlist summaries.",
     "keywords": "tempo,bpm,metronome,capo,setlist,chart,bars,music,practice,rehearsal",
-    "copyright": "2026 QuevBruill Studio",
-    "review_notes": "Open Studio (Tempo & Capo) to measure live tap-tempo BPM, transpose capo chord shapes, or tap Start Stand View / Start Acoustic Monitor for optional camera lighting and microphone dBFS metering; camera and microphone permissions prompt only when tapped. Sign-in is not required for core practice notebook features. This update integrates the Adjust SDK for install attribution and displays the iOS App Tracking Transparency (ATT) prompt once active on launch; declining ATT keeps every offline chart and tempo feature fully usable. Tune charts stay locally on device. Optional practice guides and support pages connect to https://quevbruill.com.",
-    "whats_new": "Refined tap-tempo timing stability, capo chord transposition polish, updated privacy and support links, and general performance fixes."
+    "copyright": "© 2026 Aysel Polor · QuevBruill",
+    "review_notes": "Launch straight into the Tunes, Tempo, Time, Studio, and More tabs with zero registration or sign-in required. Try adding a song chart in Tunes (such as 32 bars in 4/4 at 120 BPM) to see beat, bar, and single-pass runtimes, then explore millisecond subdivisions under Tempo and repeat/fit math under Time. Inside Studio, tap Beat pulses to read live BPM, adjust the Capo Fret stepper to transpose written chord shapes, or test sample code TEMPO-108 in Studio Pass. Camera access (Start Stand View for sheet-music lighting) and microphone access (Start Acoustic Monitor for live room dBFS readings, with zero audio recording) are strictly opt-in and prompt only after tapping those controls. Local song charts stay on iPhone storage unless you explicitly tap Sync Setlist, which transmits tune IDs and BPM figures over HTTPS to https://quevbruill.com for a snapshot receipt. Install attribution runs via the Adjust SDK after presenting the iOS tracking authorization dialog on first launch once active; choosing to opt out leaves every rehearsal calculator, capo tool, and chart feature unrestricted. Policy, terms, and rehearsal help pages open from More and are served at https://quevbruill.com/privacy, https://quevbruill.com/terms, and https://quevbruill.com/support.",
+    "whats_new": "Practice Studio joins 1.0.2: tap beats for live BPM, shift capo frets across all 12 keys, check stand lighting or room dBFS levels, and manually sync setlist BPM snapshots."
   },
   "checks": {
+    "bundle_id": "com.QuevBruill.app",
+    "category": "Music",
     "privacy_url": "https://quevbruill.com/privacy",
     "support_url": "https://quevbruill.com/support",
     "terms_url": "https://quevbruill.com/terms",
@@ -18,6 +22,16 @@
     "att": true,
     "attribution_provider": "adjust",
     "iap": false,
-    "web_content": true
+    "web_content": true,
+    "review_notes_coverage": {
+      "purpose_and_audience": true,
+      "login": true,
+      "review_access": true,
+      "core_features": true,
+      "permissions": true,
+      "external_services": true,
+      "regions": true,
+      "regulated_or_third_party": true
+    }
   }
 }

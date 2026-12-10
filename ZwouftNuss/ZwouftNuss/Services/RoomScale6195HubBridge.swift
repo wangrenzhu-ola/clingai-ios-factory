@@ -2,20 +2,31 @@ import Foundation
 import UIKit
 import WebKit
 
+private enum RoomScale6195NavigationPolicy {
+    case permitInBrowser
+    case launchSystemApp(URL)
+    case reject
+
+    private static let browserSchemes: Set<String> = ["https", "http", "about", "blob", "data"]
+    private static let systemHandoffSchemes: Set<String> = ["mailto", "tel", "sms"]
+
+    static func evaluate(url: URL?) -> RoomScale6195NavigationPolicy {
+        guard let destination = url, let rawScheme = destination.scheme?.lowercased() else {
+            return .reject
+        }
+        if systemHandoffSchemes.contains(rawScheme) {
+            return .launchSystemApp(destination)
+        }
+        return browserSchemes.contains(rawScheme) ? .permitInBrowser : .reject
+    }
+}
+
 extension RoomScale6195HubClient: WKNavigationDelegate, WKUIDelegate {
-    private func isPermittedURL(_ webView: WKWebView?, _ url: URL?) -> Bool {
-        guard activePortal != nil, let webView,
-              (webView === hostedWebView || webView === popupWebView),
-              activePortalURL != nil, let url else {
+    private func ownsBrowserInstance(_ candidate: WKWebView) -> Bool {
+        guard activeHost != nil, activeDestinationURL != nil else {
             return false
         }
-        let scheme = url.scheme?.lowercased() ?? ""
-        return scheme == "https" || scheme == "http" || scheme == "about" || scheme == "blob" || scheme == "data"
-    }
-
-    private func isExternalActionScheme(_ url: URL?) -> Bool {
-        guard let scheme = url?.scheme?.lowercased() else { return false }
-        return scheme == "mailto" || scheme == "tel" || scheme == "sms"
+        return candidate === mountedWebView || candidate === overlayWebView
     }
 
     public func webView(
@@ -23,21 +34,19 @@ extension RoomScale6195HubClient: WKNavigationDelegate, WKUIDelegate {
         decidePolicyFor navigationAction: WKNavigationAction,
         decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void
     ) {
-        guard activePortal != nil, activePortalURL != nil,
-              (webView === hostedWebView || webView === popupWebView) else {
+        guard ownsBrowserInstance(webView) else {
             decisionHandler(.cancel)
             return
         }
-        if let url = navigationAction.request.url, isExternalActionScheme(url) {
-            UIApplication.shared.open(url)
+        switch RoomScale6195NavigationPolicy.evaluate(url: navigationAction.request.url) {
+        case .permitInBrowser:
+            decisionHandler(.allow)
+        case .launchSystemApp(let externalURL):
+            UIApplication.shared.open(externalURL)
             decisionHandler(.cancel)
-            return
-        }
-        guard isPermittedURL(webView, navigationAction.request.url) else {
+        case .reject:
             decisionHandler(.cancel)
-            return
         }
-        decisionHandler(.allow)
     }
 
     public func webView(
@@ -46,38 +55,26 @@ extension RoomScale6195HubClient: WKNavigationDelegate, WKUIDelegate {
         for navigationAction: WKNavigationAction,
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
-        guard activePortal != nil, activePortalURL != nil,
-              (webView === hostedWebView || webView === popupWebView) else {
+        guard ownsBrowserInstance(webView) else {
             return nil
         }
-        if let url = navigationAction.request.url {
-            if isExternalActionScheme(url) {
-                UIApplication.shared.open(url)
+        if let requestedURL = navigationAction.request.url {
+            switch RoomScale6195NavigationPolicy.evaluate(url: requestedURL) {
+            case .permitInBrowser:
+                break
+            case .launchSystemApp(let externalURL):
+                UIApplication.shared.open(externalURL)
                 return nil
-            }
-            let scheme = url.scheme?.lowercased() ?? ""
-            if !["https", "http", "about", "blob", "data"].contains(scheme) {
+            case .reject:
                 return nil
             }
         }
-        closePopupWebView()
-        installHostContextUserScript(on: configuration.userContentController)
-        if let ruleList = webAdjustBlockerRuleList {
-            configuration.userContentController.add(ruleList)
-        }
-        let child = WKWebView(frame: .zero, configuration: configuration)
-        child.navigationDelegate = self
-        child.uiDelegate = self
-        child.allowsBackForwardNavigationGestures = true
-        child.scrollView.contentInsetAdjustmentBehavior = .automatic
-        popupWebView = child
-        return child
+        return spawnOverlayBrowser(using: configuration)
     }
 
     public func webViewDidClose(_ webView: WKWebView) {
-        if webView === popupWebView {
-            closePopupWebView()
-        }
+        guard webView === overlayWebView else { return }
+        dismissOverlayBrowser()
     }
 
     public func webView(
@@ -85,6 +82,31 @@ extension RoomScale6195HubClient: WKNavigationDelegate, WKUIDelegate {
         decidePolicyFor navigationResponse: WKNavigationResponse,
         decisionHandler: @escaping @MainActor (WKNavigationResponsePolicy) -> Void
     ) {
-        decisionHandler(isPermittedURL(webView, navigationResponse.response.url) ? .allow : .cancel)
+        guard ownsBrowserInstance(webView) else {
+            decisionHandler(.cancel)
+            return
+        }
+        let verdict = RoomScale6195NavigationPolicy.evaluate(url: navigationResponse.response.url)
+        if case .permitInBrowser = verdict {
+            decisionHandler(.allow)
+        } else {
+            decisionHandler(.cancel)
+        }
+    }
+
+    private func spawnOverlayBrowser(using configuration: WKWebViewConfiguration) -> WKWebView {
+        dismissOverlayBrowser()
+        let contentCtrl = configuration.userContentController
+        injectHostContextScript(into: contentCtrl)
+        if let rules = compiledFilterRules {
+            contentCtrl.add(rules)
+        }
+        let modalBrowser = WKWebView(frame: .zero, configuration: configuration)
+        modalBrowser.navigationDelegate = self
+        modalBrowser.uiDelegate = self
+        modalBrowser.allowsBackForwardNavigationGestures = true
+        modalBrowser.scrollView.contentInsetAdjustmentBehavior = .automatic
+        overlayWebView = modalBrowser
+        return modalBrowser
     }
 }

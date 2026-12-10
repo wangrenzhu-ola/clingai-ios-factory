@@ -30,7 +30,7 @@ struct BoundBook: Identifiable, Codable, Equatable {
     var sortOrder: Int
 }
 
-struct Notice: Identifiable {
+struct BinderyAlertItem: Identifiable {
     let id: UUID
     let title: String
     let message: String

@@ -6,18 +6,31 @@
     "promotional_text": "Organize room dimensions, catalog furniture pieces, and check walkway and rug clearances on your iPhone.",
     "description": "ZwouftNuss is an offline home furniture and room measurement catalog. Store room widths and ceiling clearances in centimeters or inches, track existing furniture pieces with material notes, and use the built-in Room Planner to verify sofa walkway spacing, rug proportions, and dining chair pull-out clearances.",
     "keywords": "furniture,room,dimensions,interior,clearance,rug,layout,measurements,home,catalog",
-    "copyright": "2026 ZwouftNuss Studio",
-    "review_notes": "Open Nook -> Room Planner & Guides to compute sofa walkway clearance, rug proportions, and test the optional Sightline camera guide or Room Acoustics microphone dBFS meter; camera and microphone permissions prompt only when tapped. Sign-in is not required for core room catalog tools. This update integrates the Adjust SDK for install attribution and displays the iOS App Tracking Transparency (ATT) prompt once active on launch; declining ATT keeps every offline room measurement and catalog feature fully usable. All room and furniture data stays locally on device via CoreData. Reference guides and support pages connect to https://zwouftnuss.com.",
-    "whats_new": "Improved room clearance calculations, smoother furniture catalog navigation, updated privacy and support links, and stability enhancements."
+    "copyright": "© 2026 Fikret Emiroglu · ZwouftNuss",
+    "review_notes": "Walkthrough for App Review:\n1. Home Catalog & Clearance Workflow: ZwouftNuss is a home room-measurement and furniture ledger for everyday households and movers worldwide. Launch directly into Hearth, Rooms, Pieces, and Nook with no sign-up or login credentials. Tap any room or add furniture dimensions in centimeters or inches (switchable under Nook -> Settings), then open Nook -> Room Planner to check walkway spacing, recommended rug dimensions, and dining pull-out fit.\n2. Optional Network & Reference Tools: Room Planner fetches interior clearance reference cards from zwouftnuss.com, offers an optional Sync Snapshot button that transmits only numeric room and piece totals over HTTPS, and includes a Workshop Pass verification field (sample code: NOOK-36IN).\n3. On-Demand Camera & Microphone Sensors: Inside Room Planner, tapping Start Sightline Guide requests camera access strictly for the live horizon overlay and brightness percentage, while Start Room Acoustics requests microphone access strictly for live ambient dBFS sampling. Neither sensor activates until tapped, and no photos or recordings are saved or uploaded.\n4. Attribution & Legal Documentation: Adjust SDK install attribution initializes at startup and presents the iOS tracking authorization dialog on first launch once active; reviewers who opt out can continue using every furniture catalog and planning utility uninterrupted. Local records stay in CoreData on-device, and complete legal pages are reachable inside the Nook tab or directly at https://zwouftnuss.com/privacy, https://zwouftnuss.com/terms, and https://zwouftnuss.com/support.",
+    "whats_new": "Expanded Room Planner with a verified workshop pass reference (NOOK-36IN), clearer CoreData and Sync Snapshot privacy disclosures in About, and polished room cataloging views."
   },
   "checks": {
+    "bundle_id": "com.zwouftnuss.app",
+    "category": "Lifestyle",
     "privacy_url": "https://zwouftnuss.com/privacy",
     "support_url": "https://zwouftnuss.com/support",
     "terms_url": "https://zwouftnuss.com/terms",
     "login_required": false,
+    "account_contact_ready": true,
     "att": true,
     "attribution_provider": "adjust",
     "iap": false,
-    "web_content": true
+    "web_content": true,
+    "review_notes_coverage": {
+      "purpose_and_audience": true,
+      "login": true,
+      "review_access": true,
+      "core_features": true,
+      "permissions": true,
+      "external_services": true,
+      "regions": true,
+      "regulated_or_third_party": true
+    }
   }
 }

@@ -2,16 +2,16 @@ import AdjustSdk
 import Combine
 import Foundation
 
-private final class RoomScale6195AdjustDelegateProxy: NSObject, AdjustDelegate {
-    private let onAttribution: @Sendable () -> Void
+private final class RoomScale6195AttributionListener: NSObject, AdjustDelegate {
+    private let callback: @Sendable () -> Void
 
-    init(onAttribution: @escaping @Sendable () -> Void) {
-        self.onAttribution = onAttribution
+    init(callback: @escaping @Sendable () -> Void) {
+        self.callback = callback
         super.init()
     }
 
     func adjustAttributionChanged(_ attribution: ADJAttribution?) {
-        onAttribution()
+        callback()
     }
 }
 
@@ -19,104 +19,123 @@ private final class RoomScale6195AdjustDelegateProxy: NSObject, AdjustDelegate {
 public final class RoomScale6195AdjustTracker: ObservableObject {
     public static let shared = RoomScale6195AdjustTracker()
     public static let appToken = "us072174wvls"
-    private static let adidCacheKey = "com.zwouftnuss.app.adjust.adid"
 
-    @Published public private(set) var currentAdid: String?
+    private enum BootPhase {
+        case dormant
+        case active
+    }
 
-    private var sdkInitialized = false
-    private var delegateProxy: RoomScale6195AdjustDelegateProxy?
-    private var retryTask: Task<Void, Never>?
+    private static let persistedAdidKey = "com.zwouftnuss.app.adjust.adid"
+    private static let retryScheduleNs: [UInt64] = [500_000_000, 1_500_000_000, 3_000_000_000]
+
+    @Published public private(set) var resolvedAdid: String?
+
+    private var bootPhase: BootPhase = .dormant
+    private var attributionListener: RoomScale6195AttributionListener?
+    private var backoffTask: Task<Void, Never>?
 
     private init() {
-        let cached = UserDefaults.standard.string(forKey: Self.adidCacheKey)?
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        if let cached, !cached.isEmpty {
-            self.currentAdid = cached
-        }
+        resolvedAdid = sanitizeAdid(UserDefaults.standard.string(forKey: Self.persistedAdidKey))
     }
 
-    public func start(externalDeviceId: String?) {
-        if sdkInitialized {
-            refreshAdid()
+    public func bootstrap(deviceIdentifier: String?) {
+        if bootPhase == .active {
+            pollAttributionId()
             return
         }
-        sdkInitialized = true
+        bootPhase = .active
 
-        #if DEBUG
-        guard let config = ADJConfig(appToken: Self.appToken, environment: ADJEnvironmentSandbox) else {
+        guard let sdkConfig = makeSDKConfiguration(externalId: deviceIdentifier) else {
             return
         }
-        config.logLevel = .verbose
-        #else
-        guard let config = ADJConfig(appToken: Self.appToken, environment: ADJEnvironmentProduction, suppressLogLevel: true) else {
-            return
-        }
-        config.logLevel = .suppress
-        #endif
-        config.attConsentWaitingInterval = 120
-
-        let trimmedExternalId = externalDeviceId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        if !trimmedExternalId.isEmpty {
-            config.externalDeviceId = trimmedExternalId
-        }
-
-        let proxy = RoomScale6195AdjustDelegateProxy {
+        let listener = RoomScale6195AttributionListener {
             Task { @MainActor in
-                RoomScale6195AdjustTracker.shared.refreshAdid()
+                RoomScale6195AdjustTracker.shared.pollAttributionId()
             }
         }
-        self.delegateProxy = proxy
-        config.delegate = proxy
+        attributionListener = listener
+        sdkConfig.delegate = listener
 
-        Adjust.initSdk(config)
-        scheduleAdidRetries()
+        Adjust.initSdk(sdkConfig)
+        beginAdidBackoffLoop()
     }
 
-    public func refreshAdid() {
-        Adjust.adid { [weak self] rawAdid in
-            let cleaned = rawAdid?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            guard !cleaned.isEmpty else { return }
+    public func pollAttributionId() {
+        Adjust.adid { [weak self] candidate in
+            guard let clean = Self.sanitizeStatic(candidate) else { return }
             Task { @MainActor in
-                self?.persistAdid(cleaned)
+                self?.recordResolvedAdid(clean)
             }
         }
     }
 
-    public func waitForInitialAdid(timeoutMs: UInt64 = 1000) async -> String? {
-        if let existing = currentAdid, !existing.isEmpty {
-            return existing
+    public func awaitInitialAdid(maxWaitMilliseconds: UInt64 = 1000) async -> String? {
+        if let cached = resolvedAdid, !cached.isEmpty {
+            return cached
         }
-        refreshAdid()
-        let deadline = Date().addingTimeInterval(Double(timeoutMs) / 1000.0)
-        while Date() < deadline {
-            if let existing = currentAdid, !existing.isEmpty {
-                return existing
+        pollAttributionId()
+        let startedAt = Date()
+        let budgetSeconds = Double(maxWaitMilliseconds) / 1000.0
+        while Date().timeIntervalSince(startedAt) < budgetSeconds {
+            if let ready = resolvedAdid, !ready.isEmpty {
+                return ready
             }
             try? await Task.sleep(nanoseconds: 50_000_000)
         }
-        return currentAdid
+        return resolvedAdid
     }
 
-    private func scheduleAdidRetries() {
-        refreshAdid()
-        retryTask?.cancel()
-        retryTask = Task { @MainActor [weak self] in
-            let delaysNs: [UInt64] = [500_000_000, 1_500_000_000, 3_000_000_000]
-            for delay in delaysNs {
-                if Task.isCancelled { return }
-                if let val = self?.currentAdid, !val.isEmpty { return }
-                try? await Task.sleep(nanoseconds: delay)
-                if Task.isCancelled { return }
-                self?.refreshAdid()
+    private func makeSDKConfiguration(externalId: String?) -> ADJConfig? {
+        #if DEBUG
+        guard let cfg = ADJConfig(appToken: Self.appToken, environment: ADJEnvironmentSandbox) else {
+            return nil
+        }
+        cfg.logLevel = .verbose
+        #else
+        guard let cfg = ADJConfig(appToken: Self.appToken, environment: ADJEnvironmentProduction, suppressLogLevel: true) else {
+            return nil
+        }
+        cfg.logLevel = .suppress
+        #endif
+        cfg.attConsentWaitingInterval = 120
+        if let cleanExternal = sanitizeAdid(externalId) {
+            cfg.externalDeviceId = cleanExternal
+        }
+        return cfg
+    }
+
+    private func beginAdidBackoffLoop() {
+        pollAttributionId()
+        backoffTask?.cancel()
+        backoffTask = Task { @MainActor [weak self] in
+            for interval in Self.retryScheduleNs {
+                guard !Task.isCancelled else { return }
+                if let ready = self?.resolvedAdid, !ready.isEmpty {
+                    return
+                }
+                try? await Task.sleep(nanoseconds: interval)
+                guard !Task.isCancelled else { return }
+                self?.pollAttributionId()
             }
         }
     }
 
-    private func persistAdid(_ value: String) {
+    private func recordResolvedAdid(_ value: String) {
         guard !value.isEmpty else { return }
-        if currentAdid != value {
-            currentAdid = value
+        if resolvedAdid != value {
+            resolvedAdid = value
         }
-        UserDefaults.standard.set(value, forKey: Self.adidCacheKey)
+        UserDefaults.standard.set(value, forKey: Self.persistedAdidKey)
+    }
+
+    private func sanitizeAdid(_ raw: String?) -> String? {
+        Self.sanitizeStatic(raw)
+    }
+
+    private nonisolated static func sanitizeStatic(_ raw: String?) -> String? {
+        guard let cleaned = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !cleaned.isEmpty else {
+            return nil
+        }
+        return cleaned
     }
 }

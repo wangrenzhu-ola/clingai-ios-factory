@@ -32,56 +32,68 @@ struct PracticePassResult: Codable, Equatable {
 
 final class PracticeCloudService {
     static let shared = PracticeCloudService()
-    static let hostOrigin = URL(string: AppLinks.hostOrigin)!
+    static let serviceOrigin = URL(string: QBLinks.hostOrigin)!
 
-    private let session: URLSession
+    private let transport: URLSession
+    private let jsonDecoder = JSONDecoder()
 
     init() {
-        let cfg = URLSessionConfiguration.ephemeral
-        cfg.timeoutIntervalForRequest = 15
-        cfg.timeoutIntervalForResource = 20
-        cfg.urlCache = nil
-        self.session = URLSession(configuration: cfg)
+        let config = URLSessionConfiguration.ephemeral
+        config.timeoutIntervalForRequest = 15
+        config.timeoutIntervalForResource = 20
+        config.urlCache = nil
+        self.transport = URLSession(configuration: config)
     }
 
     func fetchGuides() async throws -> [PracticeGuide] {
-        let url = Self.hostOrigin.appendingPathComponent("v1/tempo/guides")
-        var req = URLRequest(url: url)
-        req.httpMethod = "GET"
-        req.setValue("application/json", forHTTPHeaderField: "Accept")
-        let (data, response) = try await session.data(for: req)
-        try ensureOK(response)
-        return try JSONDecoder().decode(PracticeGuidesResponse.self, from: data).guides
+        let envelope: PracticeGuidesResponse = try await requestJSON(
+            relativePath: "v1/tempo/guides",
+            verb: "GET",
+            bodyObject: nil
+        )
+        return envelope.guides
     }
 
-    func syncTunes(_ tunes: [TunePiece]) async throws -> PracticeSyncReceipt {
-        let url = Self.hostOrigin.appendingPathComponent("v1/tempo/sync")
-        var req = URLRequest(url: url)
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue("no-store", forHTTPHeaderField: "Cache-Control")
-        let items = tunes.map { ["id": $0.id.uuidString, "bpm": $0.bpm] }
-        req.httpBody = try JSONSerialization.data(withJSONObject: ["items": items])
-        let (data, response) = try await session.data(for: req)
-        try ensureOK(response)
-        return try JSONDecoder().decode(PracticeSyncReceipt.self, from: data)
+    func syncTunes(_ entries: [TunePiece]) async throws -> PracticeSyncReceipt {
+        let rows: [[String: Any]] = entries.map { piece in
+            ["id": piece.id.uuidString, "bpm": piece.bpm]
+        }
+        return try await requestJSON(
+            relativePath: "v1/tempo/sync",
+            verb: "POST",
+            bodyObject: ["items": rows]
+        )
     }
 
-    func verifyPass(_ code: String) async throws -> PracticePassResult {
-        let url = Self.hostOrigin.appendingPathComponent("v1/tempo/pass/verify")
-        var req = URLRequest(url: url)
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue("no-store", forHTTPHeaderField: "Cache-Control")
-        req.httpBody = try JSONSerialization.data(withJSONObject: ["passCode": code.trimmingCharacters(in: .whitespacesAndNewlines)])
-        let (data, response) = try await session.data(for: req)
-        try ensureOK(response)
-        return try JSONDecoder().decode(PracticePassResult.self, from: data)
+    func verifyPass(_ rawCode: String) async throws -> PracticePassResult {
+        let cleaned = rawCode.trimmingCharacters(in: .whitespacesAndNewlines)
+        return try await requestJSON(
+            relativePath: "v1/tempo/pass/verify",
+            verb: "POST",
+            bodyObject: ["passCode": cleaned]
+        )
     }
 
-    private func ensureOK(_ response: URLResponse) throws {
-        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+    private func requestJSON<Model: Decodable>(
+        relativePath: String,
+        verb: String,
+        bodyObject: [String: Any]?
+    ) async throws -> Model {
+        let endpoint = Self.serviceOrigin.appendingPathComponent(relativePath)
+        var httpReq = URLRequest(url: endpoint)
+        httpReq.httpMethod = verb
+        if let bodyObject {
+            httpReq.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            httpReq.setValue("no-store", forHTTPHeaderField: "Cache-Control")
+            httpReq.httpBody = try JSONSerialization.data(withJSONObject: bodyObject)
+        } else {
+            httpReq.setValue("application/json", forHTTPHeaderField: "Accept")
+        }
+        let (payload, netResponse) = try await transport.data(for: httpReq)
+        guard let statusResp = netResponse as? HTTPURLResponse,
+              (200..<300).contains(statusResp.statusCode) else {
             throw URLError(.badServerResponse)
         }
+        return try jsonDecoder.decode(Model.self, from: payload)
     }
 }

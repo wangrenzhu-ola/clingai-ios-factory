@@ -29,7 +29,7 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Sample ambient room decibel levels and clap echo decay while planning soft furnishings.</string>
 	<key>NSUserTrackingUsageDescription</key>
-	<string>Allow ZwouftNuss to measure app install campaigns and improve furniture planning recommendations. Declining keeps all offline room tools fully available.</string>
+	<string>ZwouftNuss requests permission to link install referrals via Adjust so we can evaluate marketing reach for our home layout catalog. Every room ledger, furniture record, and clearance calculator works identically if you opt out.</string>
 	<key>UILaunchStoryboardName</key>
 	<string>LaunchScreen</string>
 	<key>UISupportedInterfaceOrientations</key>

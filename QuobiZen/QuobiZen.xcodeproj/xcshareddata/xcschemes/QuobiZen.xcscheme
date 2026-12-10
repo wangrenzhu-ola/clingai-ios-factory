@@ -15,7 +15,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "Q10000000000000000000006"
+               BlueprintIdentifier = "C10000000000000000000006"
                BuildableName = "QuobiZen.app"
                BlueprintName = "QuobiZen"
                ReferencedContainer = "container:QuobiZen.xcodeproj">
@@ -29,7 +29,7 @@
             buildForAnalyzing = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "R10000000000000000000006"
+               BlueprintIdentifier = "D10000000000000000000006"
                BuildableName = "QuobiZenUITests.xctest"
                BlueprintName = "QuobiZenUITests"
                ReferencedContainer = "container:QuobiZen.xcodeproj">
@@ -48,7 +48,7 @@
             skipped = "NO">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "R10000000000000000000006"
+               BlueprintIdentifier = "D10000000000000000000006"
                BuildableName = "QuobiZenUITests.xctest"
                BlueprintName = "QuobiZenUITests"
                ReferencedContainer = "container:QuobiZen.xcodeproj">
@@ -70,7 +70,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "Q10000000000000000000006"
+            BlueprintIdentifier = "C10000000000000000000006"
             BuildableName = "QuobiZen.app"
             BlueprintName = "QuobiZen"
             ReferencedContainer = "container:QuobiZen.xcodeproj">
@@ -87,7 +87,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "Q10000000000000000000006"
+            BlueprintIdentifier = "C10000000000000000000006"
             BuildableName = "QuobiZen.app"
             BlueprintName = "QuobiZen"
             ReferencedContainer = "container:QuobiZen.xcodeproj">

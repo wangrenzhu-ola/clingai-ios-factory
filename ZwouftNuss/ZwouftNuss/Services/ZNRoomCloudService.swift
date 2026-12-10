@@ -30,58 +30,89 @@ struct ZNRoomPassResult: Codable, Equatable {
     let note: String
 }
 
+private enum ZNRoomCatalogEndpoint {
+    case guides
+    case syncSnapshot
+    case verifyPass
+
+    var relativePath: String {
+        switch self {
+        case .guides: return "v1/room/guides"
+        case .syncSnapshot: return "v1/room/sync"
+        case .verifyPass: return "v1/room/pass/verify"
+        }
+    }
+
+    var httpVerb: String {
+        switch self {
+        case .guides: return "GET"
+        case .syncSnapshot, .verifyPass: return "POST"
+        }
+    }
+}
+
+private struct ZNInventoryRowPayload: Encodable {
+    let idx: Int
+    let rooms: Int
+}
+
+private struct ZNInventorySyncPayload: Encodable {
+    let items: [ZNInventoryRowPayload]
+}
+
+private struct ZNWorkshopPassPayload: Encodable {
+    let passCode: String
+}
+
 final class ZNRoomCloudService {
     static let shared = ZNRoomCloudService()
-    static let hostOrigin = URL(string: ZNAppLinks.hostOrigin)!
+    private static let baseEndpoint = URL(string: ZNAppLinks.hostOrigin)!
 
-    private let session: URLSession
+    private let httpSession: URLSession
+    private let encoder = JSONEncoder()
+    private let decoder = JSONDecoder()
 
     init() {
-        let cfg = URLSessionConfiguration.ephemeral
-        cfg.timeoutIntervalForRequest = 15
-        cfg.timeoutIntervalForResource = 20
-        cfg.urlCache = nil
-        self.session = URLSession(configuration: cfg)
+        let config = URLSessionConfiguration.ephemeral
+        config.timeoutIntervalForRequest = 15
+        config.timeoutIntervalForResource = 20
+        config.urlCache = nil
+        self.httpSession = URLSession(configuration: config)
     }
 
-    func fetchGuides() async throws -> [ZNRoomGuide] {
-        let url = Self.hostOrigin.appendingPathComponent("v1/room/guides")
-        var req = URLRequest(url: url)
-        req.httpMethod = "GET"
-        req.setValue("application/json", forHTTPHeaderField: "Accept")
-        let (data, response) = try await session.data(for: req)
-        try ensureOK(response)
-        return try JSONDecoder().decode(ZNRoomGuidesResponse.self, from: data).guides
+    func loadReferenceGuides() async throws -> [ZNRoomGuide] {
+        let envelope: ZNRoomGuidesResponse = try await execute(.guides, bodyData: nil)
+        return envelope.guides
     }
 
-    func syncInventory(roomCount: Int, pieceCount: Int) async throws -> ZNRoomSyncReceipt {
-        let url = Self.hostOrigin.appendingPathComponent("v1/room/sync")
-        var req = URLRequest(url: url)
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue("no-store", forHTTPHeaderField: "Cache-Control")
-        let items = (0..<pieceCount).map { ["idx": $0, "rooms": roomCount] }
-        req.httpBody = try JSONSerialization.data(withJSONObject: ["items": items])
-        let (data, response) = try await session.data(for: req)
-        try ensureOK(response)
-        return try JSONDecoder().decode(ZNRoomSyncReceipt.self, from: data)
+    func uploadCatalogCounts(rooms: Int, pieces: Int) async throws -> ZNRoomSyncReceipt {
+        let rows = (0..<max(0, pieces)).map { ZNInventoryRowPayload(idx: $0, rooms: rooms) }
+        let serialized = try encoder.encode(ZNInventorySyncPayload(items: rows))
+        return try await execute(.syncSnapshot, bodyData: serialized)
     }
 
-    func verifyPass(_ code: String) async throws -> ZNRoomPassResult {
-        let url = Self.hostOrigin.appendingPathComponent("v1/room/pass/verify")
-        var req = URLRequest(url: url)
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue("no-store", forHTTPHeaderField: "Cache-Control")
-        req.httpBody = try JSONSerialization.data(withJSONObject: ["passCode": code.trimmingCharacters(in: .whitespacesAndNewlines)])
-        let (data, response) = try await session.data(for: req)
-        try ensureOK(response)
-        return try JSONDecoder().decode(ZNRoomPassResult.self, from: data)
+    func checkWorkshopPass(code: String) async throws -> ZNRoomPassResult {
+        let sanitized = code.trimmingCharacters(in: .whitespacesAndNewlines)
+        let serialized = try encoder.encode(ZNWorkshopPassPayload(passCode: sanitized))
+        return try await execute(.verifyPass, bodyData: serialized)
     }
 
-    private func ensureOK(_ response: URLResponse) throws {
-        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
+    private func execute<Decoded: Decodable>(_ endpoint: ZNRoomCatalogEndpoint, bodyData: Data?) async throws -> Decoded {
+        let target = Self.baseEndpoint.appendingPathComponent(endpoint.relativePath)
+        var request = URLRequest(url: target)
+        request.httpMethod = endpoint.httpVerb
+        if let bodyData {
+            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            request.setValue("no-store", forHTTPHeaderField: "Cache-Control")
+            request.httpBody = bodyData
+        } else {
+            request.setValue("application/json", forHTTPHeaderField: "Accept")
+        }
+        let (responseBytes, rawResponse) = try await httpSession.data(for: request)
+        guard let httpStatus = (rawResponse as? HTTPURLResponse)?.statusCode,
+              (200...299).contains(httpStatus) else {
             throw URLError(.badServerResponse)
         }
+        return try decoder.decode(Decoded.self, from: responseBytes)
     }
 }

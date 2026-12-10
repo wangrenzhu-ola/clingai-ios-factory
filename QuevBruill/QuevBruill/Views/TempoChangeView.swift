@@ -6,15 +6,15 @@ struct TempoChangeView: View {
     @State private var beatsText = "4"
 
     var body: some View {
-        PageScaffold(
+        QBPageScaffold(
             title: "Tempo change",
             subtitle: "Percent is the new tempo minus the old one, divided by the old one. A phrase of four bars shows how much clock time that percent removes or adds."
         ) {
-            SoftDecimalField(title: "Old tempo (bpm)", text: $oldText)
-            SoftDecimalField(title: "New tempo (bpm)", text: $newText)
-            SoftDecimalField(title: "Beats per bar", text: $beatsText)
-            ManualBlock(title: "Result", text: result)
-            LimitNote()
+            QBDecimalInput(title: "Old tempo (bpm)", text: $oldText)
+            QBDecimalInput(title: "New tempo (bpm)", text: $newText)
+            QBDecimalInput(title: "Beats per bar", text: $beatsText)
+            QBManualCard(title: "Result", text: result)
+            QBLimitNote()
         }
     }
 

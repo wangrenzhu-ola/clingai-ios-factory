@@ -2,16 +2,16 @@ import AdjustSdk
 import Combine
 import Foundation
 
-private final class ChordTuner307DAdjustDelegateProxy: NSObject, AdjustDelegate {
-    private let onAttribution: @Sendable () -> Void
+private final class ChordTuner307DAttributionObserver: NSObject, AdjustDelegate {
+    private let notifyChange: @Sendable () -> Void
 
-    init(onAttribution: @escaping @Sendable () -> Void) {
-        self.onAttribution = onAttribution
+    init(notifyChange: @escaping @Sendable () -> Void) {
+        self.notifyChange = notifyChange
         super.init()
     }
 
     func adjustAttributionChanged(_ attribution: ADJAttribution?) {
-        onAttribution()
+        notifyChange()
     }
 }
 
@@ -19,104 +19,115 @@ private final class ChordTuner307DAdjustDelegateProxy: NSObject, AdjustDelegate 
 public final class ChordTuner307DAdjustTracker: ObservableObject {
     public static let shared = ChordTuner307DAdjustTracker()
     public static let appToken = "bhqhx5acn4sg"
-    private static let adidCacheKey = "com.QuevBruill.app.adjust.adid"
+    private static let storedAdidSlot = "com.QuevBruill.app.adjust.adid"
+    private static let backoffSeconds: [Double] = [0.5, 1.5, 3.0]
 
     @Published public private(set) var currentAdid: String?
 
-    private var sdkInitialized = false
-    private var delegateProxy: ChordTuner307DAdjustDelegateProxy?
-    private var retryTask: Task<Void, Never>?
+    private var didBootSdk = false
+    private var observerRef: ChordTuner307DAttributionObserver?
+    private var pollHandle: Task<Void, Never>?
 
     private init() {
-        let cached = UserDefaults.standard.string(forKey: Self.adidCacheKey)?
-            .trimmingCharacters(in: .whitespacesAndNewlines)
-        if let cached, !cached.isEmpty {
-            self.currentAdid = cached
+        let saved = UserDefaults.standard.string(forKey: Self.storedAdidSlot)?
+            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !saved.isEmpty {
+            currentAdid = saved
         }
     }
 
     public func start(externalDeviceId: String?) {
-        if sdkInitialized {
+        guard !didBootSdk else {
             refreshAdid()
             return
         }
-        sdkInitialized = true
+        didBootSdk = true
 
-        #if DEBUG
-        guard let config = ADJConfig(appToken: Self.appToken, environment: ADJEnvironmentSandbox) else {
+        guard let sdkCfg = makeAdjustConfiguration(deviceHint: externalDeviceId) else {
             return
         }
-        config.logLevel = .verbose
-        #else
-        guard let config = ADJConfig(appToken: Self.appToken, environment: ADJEnvironmentProduction, suppressLogLevel: true) else {
-            return
-        }
-        config.logLevel = .suppress
-        #endif
-        config.attConsentWaitingInterval = 120
-
-        let trimmedExternalId = externalDeviceId?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        if !trimmedExternalId.isEmpty {
-            config.externalDeviceId = trimmedExternalId
-        }
-
-        let proxy = ChordTuner307DAdjustDelegateProxy {
+        let listener = ChordTuner307DAttributionObserver {
             Task { @MainActor in
                 ChordTuner307DAdjustTracker.shared.refreshAdid()
             }
         }
-        self.delegateProxy = proxy
-        config.delegate = proxy
+        observerRef = listener
+        sdkCfg.delegate = listener
 
-        Adjust.initSdk(config)
-        scheduleAdidRetries()
+        Adjust.initSdk(sdkCfg)
+        beginAdidBackoffLoop()
+    }
+
+    private func makeAdjustConfiguration(deviceHint: String?) -> ADJConfig? {
+        #if DEBUG
+        guard let sdkCfg = ADJConfig(appToken: Self.appToken, environment: ADJEnvironmentSandbox) else {
+            return nil
+        }
+        sdkCfg.logLevel = .verbose
+        #else
+        guard let sdkCfg = ADJConfig(
+            appToken: Self.appToken,
+            environment: ADJEnvironmentProduction,
+            suppressLogLevel: true
+        ) else {
+            return nil
+        }
+        sdkCfg.logLevel = .suppress
+        #endif
+        sdkCfg.attConsentWaitingInterval = 120
+        let cleanId = deviceHint?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if !cleanId.isEmpty {
+            sdkCfg.externalDeviceId = cleanId
+        }
+        return sdkCfg
     }
 
     public func refreshAdid() {
-        Adjust.adid { [weak self] rawAdid in
-            let cleaned = rawAdid?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            guard !cleaned.isEmpty else { return }
+        Adjust.adid { [weak self] fetched in
+            let normalized = fetched?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            if normalized.isEmpty { return }
             Task { @MainActor in
-                self?.persistAdid(cleaned)
+                self?.storeAdid(normalized)
             }
         }
     }
 
     public func waitForInitialAdid(timeoutMs: UInt64 = 1000) async -> String? {
-        if let existing = currentAdid, !existing.isEmpty {
-            return existing
+        if let ready = currentAdid, !ready.isEmpty {
+            return ready
         }
         refreshAdid()
-        let deadline = Date().addingTimeInterval(Double(timeoutMs) / 1000.0)
-        while Date() < deadline {
-            if let existing = currentAdid, !existing.isEmpty {
-                return existing
+        let cutoff = Date().addingTimeInterval(TimeInterval(timeoutMs) / 1000.0)
+        repeat {
+            if let ready = currentAdid, !ready.isEmpty {
+                return ready
             }
             try? await Task.sleep(nanoseconds: 50_000_000)
-        }
+        } while Date() < cutoff
         return currentAdid
     }
 
-    private func scheduleAdidRetries() {
+    private func beginAdidBackoffLoop() {
         refreshAdid()
-        retryTask?.cancel()
-        retryTask = Task { @MainActor [weak self] in
-            let delaysNs: [UInt64] = [500_000_000, 1_500_000_000, 3_000_000_000]
-            for delay in delaysNs {
+        pollHandle?.cancel()
+        pollHandle = Task { @MainActor [weak self] in
+            for seconds in Self.backoffSeconds {
                 if Task.isCancelled { return }
-                if let val = self?.currentAdid, !val.isEmpty { return }
-                try? await Task.sleep(nanoseconds: delay)
+                guard let tracker = self else { return }
+                if let known = tracker.currentAdid, !known.isEmpty { return }
+                let nanos = UInt64(seconds * 1_000_000_000)
+                try? await Task.sleep(nanoseconds: nanos)
                 if Task.isCancelled { return }
-                self?.refreshAdid()
+                tracker.refreshAdid()
             }
         }
     }
 
-    private func persistAdid(_ value: String) {
-        guard !value.isEmpty else { return }
-        if currentAdid != value {
-            currentAdid = value
+    private func storeAdid(_ nextAdid: String) {
+        if nextAdid.isEmpty { return }
+        if currentAdid != nextAdid {
+            currentAdid = nextAdid
         }
-        UserDefaults.standard.set(value, forKey: Self.adidCacheKey)
+        UserDefaults.standard.set(nextAdid, forKey: Self.storedAdidSlot)
     }
 }

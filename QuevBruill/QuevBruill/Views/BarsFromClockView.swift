@@ -6,15 +6,15 @@ struct BarsFromClockView: View {
     @State private var beatsText = "4"
 
     var body: some View {
-        PageScaffold(
+        QBPageScaffold(
             title: "Bars in a span",
             subtitle: "Beats in the span are minutes times the tempo. Bars are those beats divided by the beats in one bar. A leftover beat is not a full bar."
         ) {
-            SoftDecimalField(title: "Minutes", text: $minutesText)
-            SoftDecimalField(title: "Tempo (bpm)", text: $bpmText)
-            SoftDecimalField(title: "Beats per bar", text: $beatsText)
-            ManualBlock(title: "Result", text: result)
-            LimitNote()
+            QBDecimalInput(title: "Minutes", text: $minutesText)
+            QBDecimalInput(title: "Tempo (bpm)", text: $bpmText)
+            QBDecimalInput(title: "Beats per bar", text: $beatsText)
+            QBManualCard(title: "Result", text: result)
+            QBLimitNote()
         }
     }
 

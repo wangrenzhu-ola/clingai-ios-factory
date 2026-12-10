@@ -1,6 +1,6 @@
 import XCTest
 
-final class Walkthrough: XCTestCase {
+final class QBWalkthrough: XCTestCase {
     func testCreateTune() {
         let app = XCUIApplication()
         app.launch()

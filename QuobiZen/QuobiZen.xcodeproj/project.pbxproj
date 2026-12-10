@@ -6,32 +6,60 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		B10000000000000000000001 /* AdjustSdk.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* AdjustSdk.xcframework */; };
+		B10000000000000000000002 /* AdjustSdk.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = B20000000000000000000001 /* AdjustSdk.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		B10000000000000000000003 /* AdjustSigSdk.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* AdjustSigSdk.xcframework */; };
+		B10000000000000000000004 /* AdjustSigSdk.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = B20000000000000000000002 /* AdjustSigSdk.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		B10000000000000000000005 /* AdSupport.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B20000000000000000000003 /* AdSupport.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
+		B10000000000000000000006 /* AdServices.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B20000000000000000000004 /* AdServices.framework */; settings = {ATTRIBUTES = (Weak, ); }; };
+		B10000000000000000000007 /* AppTrackingTransparency.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B20000000000000000000005 /* AppTrackingTransparency.framework */; };
+		B10000000000000000000008 /* WebKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B20000000000000000000006 /* WebKit.framework */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
-		R1000000000000000000000C /* PBXContainerItemProxy */ = {
+		D1000000000000000000000C /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = Q1000000000000000000000A /* Project object */;
+			containerPortal = C1000000000000000000000A /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = Q10000000000000000000006;
+			remoteGlobalIDString = C10000000000000000000006;
 			remoteInfo = QuobiZen;
 		};
 /* End PBXContainerItemProxy section */
 
-/* Begin PBXBuildFile section */
-		A10000000000000000000001 /* AdjustSdk in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000002 /* AdjustSdk */; };
-/* End PBXBuildFile section */
+/* Begin PBXCopyFilesBuildPhase section */
+		B30000000000000000000001 /* Embed Frameworks */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 10;
+			files = (
+				B10000000000000000000004 /* AdjustSigSdk.xcframework in Embed Frameworks */,
+				B10000000000000000000002 /* AdjustSdk.xcframework in Embed Frameworks */,
+			);
+			name = "Embed Frameworks";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		Q10000000000000000000002 /* QuobiZen.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QuobiZen.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		R10000000000000000000002 /* QuobiZenUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = QuobiZenUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		B20000000000000000000001 /* AdjustSdk.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = AdjustSdk.xcframework; path = Vendor/AdjustSdk.xcframework; sourceTree = "<group>"; };
+		B20000000000000000000002 /* AdjustSigSdk.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = AdjustSigSdk.xcframework; path = Vendor/AdjustSigSdk.xcframework; sourceTree = "<group>"; };
+		B20000000000000000000003 /* AdSupport.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AdSupport.framework; path = System/Library/Frameworks/AdSupport.framework; sourceTree = SDKROOT; };
+		B20000000000000000000004 /* AdServices.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AdServices.framework; path = System/Library/Frameworks/AdServices.framework; sourceTree = SDKROOT; };
+		B20000000000000000000005 /* AppTrackingTransparency.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = AppTrackingTransparency.framework; path = System/Library/Frameworks/AppTrackingTransparency.framework; sourceTree = SDKROOT; };
+		B20000000000000000000006 /* WebKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WebKit.framework; path = System/Library/Frameworks/WebKit.framework; sourceTree = SDKROOT; };
+		C10000000000000000000002 /* QuobiZen.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = QuobiZen.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D10000000000000000000002 /* QuobiZenUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = QuobiZenUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		Q10000000000000000000001 /* QuobiZen */ = {
+		C10000000000000000000001 /* QuobiZen */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = QuobiZen;
 			sourceTree = "<group>";
 		};
-		R10000000000000000000001 /* QuobiZenUITests */ = {
+		D10000000000000000000001 /* QuobiZenUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = QuobiZenUITests;
 			sourceTree = "<group>";
@@ -39,15 +67,20 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		Q10000000000000000000003 /* Frameworks */ = {
+		C10000000000000000000003 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A10000000000000000000001 /* AdjustSdk in Frameworks */,
+				B10000000000000000000003 /* AdjustSigSdk.xcframework in Frameworks */,
+				B10000000000000000000001 /* AdjustSdk.xcframework in Frameworks */,
+				B10000000000000000000005 /* AdSupport.framework in Frameworks */,
+				B10000000000000000000006 /* AdServices.framework in Frameworks */,
+				B10000000000000000000007 /* AppTrackingTransparency.framework in Frameworks */,
+				B10000000000000000000008 /* WebKit.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		R10000000000000000000003 /* Frameworks */ = {
+		D10000000000000000000003 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -57,20 +90,34 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		Q10000000000000000000004 = {
+		B40000000000000000000001 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				Q10000000000000000000001 /* QuobiZen */,
-				R10000000000000000000001 /* QuobiZenUITests */,
-				Q10000000000000000000005 /* Products */,
+				B20000000000000000000001 /* AdjustSdk.xcframework */,
+				B20000000000000000000002 /* AdjustSigSdk.xcframework */,
+				B20000000000000000000003 /* AdSupport.framework */,
+				B20000000000000000000004 /* AdServices.framework */,
+				B20000000000000000000005 /* AppTrackingTransparency.framework */,
+				B20000000000000000000006 /* WebKit.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		C10000000000000000000004 = {
+			isa = PBXGroup;
+			children = (
+				C10000000000000000000001 /* QuobiZen */,
+				D10000000000000000000001 /* QuobiZenUITests */,
+				B40000000000000000000001 /* Frameworks */,
+				C10000000000000000000005 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		Q10000000000000000000005 /* Products */ = {
+		C10000000000000000000005 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				Q10000000000000000000002 /* QuobiZen.app */,
-				R10000000000000000000002 /* QuobiZenUITests.xctest */,
+				C10000000000000000000002 /* QuobiZen.app */,
+				D10000000000000000000002 /* QuobiZenUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -78,97 +125,92 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		Q10000000000000000000006 /* QuobiZen */ = {
+		C10000000000000000000006 /* QuobiZen */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = Q10000000000000000000007 /* Build configuration list for PBXNativeTarget "QuobiZen" */;
+			buildConfigurationList = C10000000000000000000007 /* Build configuration list for PBXNativeTarget "QuobiZen" */;
 			buildPhases = (
-				Q10000000000000000000008 /* Sources */,
-				Q10000000000000000000003 /* Frameworks */,
-				Q10000000000000000000009 /* Resources */,
+				C10000000000000000000008 /* Sources */,
+				C10000000000000000000003 /* Frameworks */,
+				C10000000000000000000009 /* Resources */,
+				B30000000000000000000001 /* Embed Frameworks */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				Q10000000000000000000001 /* QuobiZen */,
+				C10000000000000000000001 /* QuobiZen */,
 			);
 			name = QuobiZen;
-			packageProductDependencies = (
-				A10000000000000000000002 /* AdjustSdk */,
-			);
 			productName = QuobiZen;
-			productReference = Q10000000000000000000002 /* QuobiZen.app */;
+			productReference = C10000000000000000000002 /* QuobiZen.app */;
 			productType = "com.apple.product-type.application";
 		};
-		R10000000000000000000006 /* QuobiZenUITests */ = {
+		D10000000000000000000006 /* QuobiZenUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = R10000000000000000000007 /* Build configuration list for PBXNativeTarget "QuobiZenUITests" */;
+			buildConfigurationList = D10000000000000000000007 /* Build configuration list for PBXNativeTarget "QuobiZenUITests" */;
 			buildPhases = (
-				R10000000000000000000008 /* Sources */,
-				R10000000000000000000003 /* Frameworks */,
-				R10000000000000000000009 /* Resources */,
+				D10000000000000000000008 /* Sources */,
+				D10000000000000000000003 /* Frameworks */,
+				D10000000000000000000009 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				R1000000000000000000000D /* PBXTargetDependency */,
+				D1000000000000000000000D /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				R10000000000000000000001 /* QuobiZenUITests */,
+				D10000000000000000000001 /* QuobiZenUITests */,
 			);
 			name = QuobiZenUITests;
 			productName = QuobiZenUITests;
-			productReference = R10000000000000000000002 /* QuobiZenUITests.xctest */;
+			productReference = D10000000000000000000002 /* QuobiZenUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		Q1000000000000000000000A /* Project object */ = {
+		C1000000000000000000000A /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 2650;
 				LastUpgradeCheck = 2650;
 				TargetAttributes = {
-					Q10000000000000000000006 = {
+					C10000000000000000000006 = {
 						CreatedOnToolsVersion = 26.5;
 					};
 				};
 			};
-			buildConfigurationList = Q1000000000000000000000B /* Build configuration list for PBXProject "QuobiZen" */;
+			buildConfigurationList = C1000000000000000000000B /* Build configuration list for PBXProject "QuobiZen" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
 				Base,
 			);
-			mainGroup = Q10000000000000000000004;
+			mainGroup = C10000000000000000000004;
 			minimizedProjectReferenceProxies = 1;
-			packageReferences = (
-				A10000000000000000000003 /* XCRemoteSwiftPackageReference "ios_sdk" */,
-			);
 			preferredProjectObjectVersion = 77;
-			productRefGroup = Q10000000000000000000005 /* Products */;
+			productRefGroup = C10000000000000000000005 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				Q10000000000000000000006 /* QuobiZen */,
-				R10000000000000000000006 /* QuobiZenUITests */,
+				C10000000000000000000006 /* QuobiZen */,
+				D10000000000000000000006 /* QuobiZenUITests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		Q10000000000000000000009 /* Resources */ = {
+		C10000000000000000000009 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		R10000000000000000000009 /* Resources */ = {
+		D10000000000000000000009 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -178,14 +220,14 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		Q10000000000000000000008 /* Sources */ = {
+		C10000000000000000000008 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		R10000000000000000000008 /* Sources */ = {
+		D10000000000000000000008 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -195,15 +237,15 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		R1000000000000000000000D /* PBXTargetDependency */ = {
+		D1000000000000000000000D /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = Q10000000000000000000006 /* QuobiZen */;
-			targetProxy = R1000000000000000000000C /* PBXContainerItemProxy */;
+			target = C10000000000000000000006 /* QuobiZen */;
+			targetProxy = D1000000000000000000000C /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		Q1000000000000000000000C /* Debug */ = {
+		C1000000000000000000000C /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -221,7 +263,7 @@
 			};
 			name = Debug;
 		};
-		Q1000000000000000000000D /* Release */ = {
+		C1000000000000000000000D /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -236,32 +278,45 @@
 			};
 			name = Release;
 		};
-		Q1000000000000000000000E /* Debug */ = {
+		C1000000000000000000000E /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				"CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]" = YES;
-				"CODE_SIGN_ENTITLEMENTS[sdk=iphonesimulator*]" = "../Shared/DebugSimulatorKeychain.entitlements";
-				"ENABLE_DEBUG_DYLIB[sdk=iphonesimulator*]" = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1.99.1;
 				DEVELOPMENT_TEAM = "";
+				"ENABLE_DEBUG_DYLIB[sdk=iphonesimulator*]" = NO;
 				ENABLE_PREVIEWS = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/Vendor",
+				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = QuobiZen;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_LSRequiresIPhoneOS = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_UIColorName = LaunchWhite;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-Wl,-needed_framework,AdjustSigSdk",
+					"-weak_framework",
+					AdSupport,
+					"-weak_framework",
+					AdServices,
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.QuobiZen.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -272,30 +327,44 @@
 			};
 			name = Debug;
 		};
-		Q1000000000000000000000F /* Release */ = {
+		C1000000000000000000000F /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				"CODE_SIGNING_ALLOWED[sdk=iphonesimulator*]" = NO;
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 2;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = "";
 				ENABLE_PREVIEWS = YES;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(inherited)",
+					"$(PROJECT_DIR)/Vendor",
+				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = QuobiZen;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.utilities";
+				INFOPLIST_KEY_LSRequiresIPhoneOS = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
 				INFOPLIST_KEY_UILaunchScreen_UIColorName = LaunchWhite;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-Wl,-needed_framework,AdjustSigSdk",
+					"-weak_framework",
+					AdSupport,
+					"-weak_framework",
+					AdServices,
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.QuobiZen.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
@@ -306,14 +375,14 @@
 			};
 			name = Release;
 		};
-		R1000000000000000000000E /* Debug */ = {
+		D1000000000000000000000E /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGNING_ALLOWED = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.QuobiZen.app.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -323,14 +392,14 @@
 			};
 			name = Debug;
 		};
-		R1000000000000000000000F /* Release */ = {
+		D1000000000000000000000F /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				CODE_SIGNING_ALLOWED = NO;
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = 1.0;
+				MARKETING_VERSION = 1.0.1;
 				PRODUCT_BUNDLE_IDENTIFIER = com.QuobiZen.app.uitests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
@@ -343,53 +412,34 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		Q10000000000000000000007 /* Build configuration list for PBXNativeTarget "QuobiZen" */ = {
+		C10000000000000000000007 /* Build configuration list for PBXNativeTarget "QuobiZen" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				Q1000000000000000000000E /* Debug */,
-				Q1000000000000000000000F /* Release */,
+				C1000000000000000000000E /* Debug */,
+				C1000000000000000000000F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		Q1000000000000000000000B /* Build configuration list for PBXProject "QuobiZen" */ = {
+		C1000000000000000000000B /* Build configuration list for PBXProject "QuobiZen" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				Q1000000000000000000000C /* Debug */,
-				Q1000000000000000000000D /* Release */,
+				C1000000000000000000000C /* Debug */,
+				C1000000000000000000000D /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		R10000000000000000000007 /* Build configuration list for PBXNativeTarget "QuobiZenUITests" */ = {
+		D10000000000000000000007 /* Build configuration list for PBXNativeTarget "QuobiZenUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				R1000000000000000000000E /* Debug */,
-				R1000000000000000000000F /* Release */,
+				D1000000000000000000000E /* Debug */,
+				D1000000000000000000000F /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
-/* Begin XCRemoteSwiftPackageReference section */
-		A10000000000000000000003 /* XCRemoteSwiftPackageReference "ios_sdk" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/adjust/ios_sdk";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 5.8.2;
-			};
-		};
-/* End XCRemoteSwiftPackageReference section */
-
-/* Begin XCSwiftPackageProductDependency section */
-		A10000000000000000000002 /* AdjustSdk */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = A10000000000000000000003 /* XCRemoteSwiftPackageReference "ios_sdk" */;
-			productName = AdjustSdk;
-		};
-/* End XCSwiftPackageProductDependency section */
 	};
-	rootObject = Q1000000000000000000000A /* Project object */;
+	rootObject = C1000000000000000000000A /* Project object */;
 }

@@ -6,167 +6,231 @@ import SwiftUI
 import UIKit
 
 @MainActor
-final class ZNSightlineCameraModel: NSObject, ObservableObject, AVCaptureVideoDataOutputSampleBufferDelegate {
-    @Published var isActive = false
-    @Published var roomLuminancePct: Int = 0
-    @Published var note = "Tap Start Sightline Guide to frame sofa or rug placement."
+final class ZNSightlineCameraModel: NSObject, ObservableObject {
+    @Published var running = false
+    @Published var luminancePercent: Int = 0
+    @Published var statusNote = "Tap Start Sightline Guide to frame sofa or rug placement."
 
-    let session = AVCaptureSession()
-    private let output = AVCaptureVideoDataOutput()
-    private let q = DispatchQueue(label: "zwouftnuss.sightline.cam")
-    private var prepared = false
+    let captureGraph = AVCaptureSession()
+    private let frameSink = AVCaptureVideoDataOutput()
+    private let workerQueue = DispatchQueue(label: "zwouftnuss.sightline.cam")
+    private var graphConfigured = false
 
-    func toggle() {
-        if isActive {
-            stop()
+    func toggleCapture() {
+        if running {
+            haltCapture()
             return
         }
-        switch AVCaptureDevice.authorizationStatus(for: .video) {
-        case .authorized:
-            startSession()
-        case .notDetermined:
-            AVCaptureDevice.requestAccess(for: .video) { ok in
+        let permission = AVCaptureDevice.authorizationStatus(for: .video)
+        if permission == .authorized {
+            launchCaptureGraph()
+        } else if permission == .notDetermined {
+            AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
                 Task { @MainActor in
-                    if ok { self.startSession() }
-                    else { self.note = "Camera access declined; room sightline remains off." }
+                    guard let self else { return }
+                    if granted {
+                        self.launchCaptureGraph()
+                    } else {
+                        self.statusNote = "Camera access declined; room sightline remains off."
+                    }
                 }
             }
-        default:
-            note = "Enable camera permission in Settings to preview room horizon."
+        } else {
+            statusNote = "Enable camera permission in Settings to preview room horizon."
         }
     }
 
-    func stop() {
-        q.async { [weak self] in self?.session.stopRunning() }
-        isActive = false
-    }
-
-    private func startSession() {
-        guard let dev = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else {
-            note = "Camera sensor is unavailable on this simulator."
-            return
-        }
-        if !prepared {
-            session.beginConfiguration()
-            session.sessionPreset = .medium
-            if let inp = try? AVCaptureDeviceInput(device: dev), session.canAddInput(inp) { session.addInput(inp) }
-            output.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarFullRange]
-            output.setSampleBufferDelegate(self, queue: q)
-            if session.canAddOutput(output) { session.addOutput(output) }
-            session.commitConfiguration()
-            prepared = true
-        }
-        q.async { [weak self] in self?.session.startRunning() }
-        isActive = true
-        note = "Align baseboard or rug edge along the horizontal guide."
-    }
-
-    nonisolated func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-        guard let pb = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
-        CVPixelBufferLockBaseAddress(pb, .readOnly)
-        defer { CVPixelBufferUnlockBaseAddress(pb, .readOnly) }
-        guard let ptr = CVPixelBufferGetBaseAddressOfPlane(pb, 0)?.assumingMemoryBound(to: UInt8.self) else { return }
-        let w = CVPixelBufferGetWidthOfPlane(pb, 0)
-        let h = CVPixelBufferGetHeightOfPlane(pb, 0)
-        let strideBytes = CVPixelBufferGetBytesPerRowOfPlane(pb, 0)
-        var total = 0
-        var n = 0
-        for y in stride(from: 0, to: h, by: max(1, h / 12)) {
-            for x in stride(from: 0, to: w, by: max(1, w / 12)) {
-                total += Int(ptr[y * strideBytes + x])
-                n += 1
+    func haltCapture() {
+        let graph = captureGraph
+        workerQueue.async {
+            if graph.isRunning {
+                graph.stopRunning()
             }
         }
-        let pct = n > 0 ? min(100, max(0, Int((Double(total) / Double(n) / 255.0) * 100.0))) : 0
-        Task { @MainActor [weak self] in self?.roomLuminancePct = pct }
+        running = false
+    }
+
+    private func launchCaptureGraph() {
+        guard let backLens = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back) else {
+            statusNote = "Camera sensor is unavailable on this simulator."
+            return
+        }
+        if !graphConfigured {
+            configureVideoGraph(using: backLens)
+        }
+        let graph = captureGraph
+        workerQueue.async {
+            graph.startRunning()
+        }
+        running = true
+        statusNote = "Align baseboard or rug edge along the horizontal guide."
+    }
+
+    private func configureVideoGraph(using device: AVCaptureDevice) {
+        captureGraph.beginConfiguration()
+        defer {
+            captureGraph.commitConfiguration()
+            graphConfigured = true
+        }
+        captureGraph.sessionPreset = .medium
+        if let cameraInput = try? AVCaptureDeviceInput(device: device),
+           captureGraph.canAddInput(cameraInput) {
+            captureGraph.addInput(cameraInput)
+        }
+        let formatKey = kCVPixelBufferPixelFormatTypeKey as String
+        frameSink.videoSettings = [formatKey: kCVPixelFormatType_420YpCbCr8BiPlanarFullRange]
+        frameSink.setSampleBufferDelegate(self, queue: workerQueue)
+        if captureGraph.canAddOutput(frameSink) {
+            captureGraph.addOutput(frameSink)
+        }
+    }
+}
+
+extension ZNSightlineCameraModel: AVCaptureVideoDataOutputSampleBufferDelegate {
+    nonisolated func captureOutput(
+        _ output: AVCaptureOutput,
+        didOutput sampleBuffer: CMSampleBuffer,
+        from connection: AVCaptureConnection
+    ) {
+        guard let pixelBuf = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        let brightness = Self.measureAverageBrightness(in: pixelBuf)
+        Task { @MainActor [weak self] in
+            self?.luminancePercent = brightness
+        }
+    }
+
+    private nonisolated static func measureAverageBrightness(in buffer: CVImageBuffer) -> Int {
+        CVPixelBufferLockBaseAddress(buffer, .readOnly)
+        defer { CVPixelBufferUnlockBaseAddress(buffer, .readOnly) }
+        guard let basePtr = CVPixelBufferGetBaseAddressOfPlane(buffer, 0) else { return 0 }
+        let lumaBytes = basePtr.assumingMemoryBound(to: UInt8.self)
+        let planeW = CVPixelBufferGetWidthOfPlane(buffer, 0)
+        let planeH = CVPixelBufferGetHeightOfPlane(buffer, 0)
+        let rowStride = CVPixelBufferGetBytesPerRowOfPlane(buffer, 0)
+        let stepY = max(1, planeH / 12)
+        let stepX = max(1, planeW / 12)
+
+        var sum = 0
+        var samples = 0
+        var row = 0
+        while row < planeH {
+            let rowOffset = row * rowStride
+            var col = 0
+            while col < planeW {
+                sum += Int(lumaBytes[rowOffset + col])
+                samples += 1
+                col += stepX
+            }
+            row += stepY
+        }
+        guard samples > 0 else { return 0 }
+        let normalized = (Double(sum) / Double(samples)) / 255.0
+        return min(100, max(0, Int(normalized * 100.0)))
     }
 }
 
 @MainActor
 final class ZNAcousticEchoMeter: ObservableObject {
-    @Published var isListening = false
-    @Published var levelDb: Float = -60
-    @Published var echoHint = "Tap Start Room Acoustics to check ambient noise floor."
+    @Published var measuring = false
+    @Published var decibelReading: Float = -60
+    @Published var meterNote = "Tap Start Room Acoustics to check ambient noise floor."
 
-    private var eng: AVAudioEngine?
+    private var audioPipeline: AVAudioEngine?
 
-    func toggle() {
-        if isListening {
-            stop()
+    func toggleMeter() {
+        if measuring {
+            haltMeter()
             return
         }
-        AVAudioSession.sharedInstance().requestRecordPermission { ok in
+        AVAudioSession.sharedInstance().requestRecordPermission { [weak self] allowed in
             Task { @MainActor in
-                if ok { self.startAudio() }
-                else { self.echoHint = "Microphone permission declined; room acoustic check is off." }
+                guard let self else { return }
+                if allowed {
+                    self.activateAudioTap()
+                } else {
+                    self.meterNote = "Microphone permission declined; room acoustic check is off."
+                }
             }
         }
     }
 
-    func stop() {
-        eng?.inputNode.removeTap(onBus: 0)
-        eng?.stop()
-        eng = nil
-        isListening = false
+    func haltMeter() {
+        if let activeEngine = audioPipeline {
+            activeEngine.inputNode.removeTap(onBus: 0)
+            activeEngine.stop()
+        }
+        audioPipeline = nil
+        measuring = false
     }
 
-    private func startAudio() {
+    private func activateAudioTap() {
         do {
-            let s = AVAudioSession.sharedInstance()
-            try s.setCategory(.playAndRecord, mode: .measurement, options: [.mixWithOthers])
-            try s.setActive(true)
-            let engine = AVAudioEngine()
-            let inp = engine.inputNode
-            let fmt = inp.outputFormat(forBus: 0)
-            guard fmt.channelCount > 0 else {
-                echoHint = "Microphone input is unavailable on this simulator."
+            let audioSession = AVAudioSession.sharedInstance()
+            try audioSession.setCategory(.playAndRecord, mode: .measurement, options: [.mixWithOthers])
+            try audioSession.setActive(true)
+
+            let pipeline = AVAudioEngine()
+            let micNode = pipeline.inputNode
+            let streamFormat = micNode.outputFormat(forBus: 0)
+            guard streamFormat.channelCount > 0 else {
+                meterNote = "Microphone input is unavailable on this simulator."
                 return
             }
-            inp.installTap(onBus: 0, bufferSize: 1024, format: fmt) { [weak self] buf, _ in
-                guard let ch = buf.floatChannelData else { return }
-                var rms: Float = 0
-                vDSP_rmsqv(ch[0], 1, &rms, vDSP_Length(buf.frameLength))
-                let db = 20.0 * log10(max(rms, 1e-6))
-                Task { @MainActor [weak self] in self?.levelDb = max(-60, min(0, db)) }
+            micNode.installTap(onBus: 0, bufferSize: 1024, format: streamFormat) { [weak self] pcmBuffer, _ in
+                let clamped = Self.computeClampedDecibels(from: pcmBuffer)
+                Task { @MainActor [weak self] in
+                    self?.decibelReading = clamped
+                }
             }
-            try engine.start()
-            eng = engine
-            isListening = true
-            echoHint = "Clap once to observe room liveliness and damping need."
+            try pipeline.start()
+            audioPipeline = pipeline
+            measuring = true
+            meterNote = "Clap once to observe room liveliness and damping need."
         } catch {
-            echoHint = "Room meter unavailable: \(error.localizedDescription)"
+            meterNote = "Room meter unavailable: \(error.localizedDescription)"
         }
+    }
+
+    private nonisolated static func computeClampedDecibels(from buffer: AVAudioPCMBuffer) -> Float {
+        guard let channels = buffer.floatChannelData else { return -60 }
+        var rootMeanSquare: Float = 0
+        vDSP_rmsqv(channels[0], 1, &rootMeanSquare, vDSP_Length(buffer.frameLength))
+        let floorLimited = max(rootMeanSquare, 1e-6)
+        let dbValue = 20.0 * log10f(floorLimited)
+        return max(-60, min(0, dbValue))
     }
 }
 
-private struct ZNCameraSightView: UIViewRepresentable {
-    let session: AVCaptureSession
+private struct ZNSightlinePreviewHost: UIViewRepresentable {
+    let captureGraph: AVCaptureSession
 
-    final class Box: UIView {
+    final class VideoSurfaceView: UIView {
         override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
-        var preview: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }
+        var videoLayer: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }
     }
 
-    func makeUIView(context: Context) -> Box {
-        let v = Box()
-        v.preview.session = session
-        v.preview.videoGravity = .resizeAspectFill
-        return v
+    func makeUIView(context: Context) -> VideoSurfaceView {
+        let host = VideoSurfaceView()
+        host.videoLayer.videoGravity = .resizeAspectFill
+        host.videoLayer.session = captureGraph
+        return host
     }
 
-    func updateUIView(_ uiView: Box, context: Context) {
-        uiView.preview.session = session
+    func updateUIView(_ uiView: VideoSurfaceView, context: Context) {
+        if uiView.videoLayer.session !== captureGraph {
+            uiView.videoLayer.session = captureGraph
+        }
     }
 }
 
 struct ZNSightlineSection: View {
-    @StateObject private var cam = ZNSightlineCameraModel()
-    @StateObject private var echo = ZNAcousticEchoMeter()
+    @StateObject private var sightlineModel = ZNSightlineCameraModel()
+    @StateObject private var acousticMeter = ZNAcousticEchoMeter()
 
     var body: some View {
         ZNFormSection("Sightline & Room Acoustics") {
             ZStack {
-                ZNCameraSightView(session: cam.session)
+                ZNSightlinePreviewHost(captureGraph: sightlineModel.captureGraph)
                     .frame(height: 160)
                     .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                 Rectangle()
@@ -174,32 +238,32 @@ struct ZNSightlineSection: View {
                     .frame(height: 2)
                     .padding(.horizontal, 20)
             }
-            Text("Daylight luminance: \(cam.roomLuminancePct)% · \(cam.note)")
+            Text("Daylight luminance: \(sightlineModel.luminancePercent)% · \(sightlineModel.statusNote)")
                 .font(.caption)
                 .foregroundColor(ZNPalette.inkMuted)
-            Button(cam.isActive ? "Stop Sightline Guide" : "Start Sightline Guide") {
-                cam.toggle()
+            Button(sightlineModel.running ? "Stop Sightline Guide" : "Start Sightline Guide") {
+                sightlineModel.toggleCapture()
             }
             .buttonStyle(.bordered)
             .tint(ZNPalette.amberDeep)
 
             Divider()
 
-            Text(String(format: "Ambient room level: %.1f dBFS", echo.levelDb))
+            Text(String(format: "Ambient room level: %.1f dBFS", acousticMeter.decibelReading))
                 .font(.subheadline.weight(.semibold))
                 .foregroundColor(ZNPalette.ink)
-            Text(echo.echoHint)
+            Text(acousticMeter.meterNote)
                 .font(.caption)
                 .foregroundColor(ZNPalette.inkMuted)
-            Button(echo.isListening ? "Stop Room Acoustics" : "Start Room Acoustics") {
-                echo.toggle()
+            Button(acousticMeter.measuring ? "Stop Room Acoustics" : "Start Room Acoustics") {
+                acousticMeter.toggleMeter()
             }
             .buttonStyle(.bordered)
             .tint(ZNPalette.amberDeep)
         }
         .onDisappear {
-            cam.stop()
-            echo.stop()
+            sightlineModel.haltCapture()
+            acousticMeter.haltMeter()
         }
     }
 }

@@ -1,121 +1,63 @@
-import AppTrackingTransparency
 import SwiftUI
-#if canImport(AdjustSdk)
-import AdjustSdk
-#endif
-
-private enum BinderyTelemetryBootstrap {
-    private static var started = false
-    private static var attRequested = false
-
-    @MainActor
-    static var hasRequestedTrackingAuthorization: Bool {
-        attRequested
-    }
-
-    @MainActor
-    static func start(deviceId: String?, onAdid: @escaping @MainActor (String) -> Void) {
-        #if canImport(AdjustSdk)
-        guard !started else { return }
-        guard let raw = Bundle.main.object(forInfoDictionaryKey: "AdjustAppToken") as? String else { return }
-        let token = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !token.isEmpty,
-              !token.contains("$("),
-              !token.uppercased().contains("PLACEHOLDER"),
-              let config = ADJConfig(appToken: token, environment: ADJEnvironmentProduction) else {
-            return
-        }
-        // Keep externalDeviceId lowercase so Adjust's MD5 matches backend normalizeDeviceHash.
-        if let deviceId, !deviceId.isEmpty {
-            config.externalDeviceId = deviceId.lowercased()
-        }
-        config.attConsentWaitingInterval = 30
-        started = true
-        Adjust.initSdk(config)
-        Adjust.adid { adid in
-            guard let clean = adid?.trimmingCharacters(in: .whitespacesAndNewlines), !clean.isEmpty else { return }
-            Task { @MainActor in onAdid(clean) }
-        }
-        #endif
-    }
-
-    @MainActor
-    static func requestTrackingAuthorizationIfNeeded() {
-        guard !attRequested else { return }
-        guard ATTrackingManager.trackingAuthorizationStatus == .notDetermined else {
-            attRequested = true
-            return
-        }
-        attRequested = true
-        #if canImport(AdjustSdk)
-        Adjust.requestAppTrackingAuthorization { _ in }
-        #else
-        ATTrackingManager.requestAppTrackingAuthorization { _ in }
-        #endif
-    }
-}
 
 @main
 struct QuobiZenApp: App {
-    private static let attPromptDelayNanoseconds: UInt64 = 800_000_000
     private static let foregroundSyncCooldownSeconds: TimeInterval = 60
 
     @Environment(\.scenePhase) private var scenePhase
     @StateObject private var store = BookStore()
-    @StateObject private var hubClient = StitchAtlasB79BHubClient()
+    @StateObject private var hubClient: BinderyFolio4582HubClient
+    @StateObject private var aiService = BinderyAIService()
     @State private var wasBackground = false
     @State private var hasPerformedInitialSync = false
-    @State private var lastWorkspaceSyncAt: Date?
-    @State private var lastSyncedAdid: String?
-    @State private var latestAdjustAdid: String?
-    @State private var attPromptTask: Task<Void, Never>?
-    @State private var attPromptGeneration: UInt64 = 0
+    @State private var lastSyncAt: Date?
+
+    init() {
+        let hub = BinderyFolio4582HubClient()
+        _hubClient = StateObject(wrappedValue: hub)
+        BinderyFolio4582AdjustTracker.shared.start(externalDeviceId: hub.stableDeviceId()?.lowercased())
+    }
 
     var body: some Scene {
         WindowGroup {
             Group {
                 if hubClient.activePortalURL != nil {
-                    WorkshopPortalView(hubClient: hubClient, onClose: nil)
+                    BinderyFolio4582PortalView(hubClient: hubClient, onClose: nil)
                         .preferredColorScheme(.dark)
                 } else {
-                    MainTabView()
-                        .preferredColorScheme(.light)
+                    BinderyMainShell()
+                        .preferredColorScheme(.dark)
                 }
             }
             .environmentObject(store)
             .environmentObject(hubClient)
+            .environmentObject(aiService)
             .environment(\.locale, Locale(identifier: "en_US"))
             .accentColor(AppTheme.accent)
+            .onReceive(BinderyFolio4582AdjustTracker.shared.$currentAdid) { adid in
+                hubClient.updateAdjustAdid(adid)
+            }
             .task {
-                BinderyTelemetryBootstrap.start(deviceId: hubClient.stableDeviceId()) { adid in
-                    Task { @MainActor in
-                        await syncWorkspaceForAdidIfNeeded(adid)
-                    }
-                }
-                if scenePhase == .active {
-                    scheduleTrackingAuthorizationIfNeeded()
-                }
                 guard !hasPerformedInitialSync else { return }
                 hasPerformedInitialSync = true
-                lastWorkspaceSyncAt = Date()
+                lastSyncAt = Date()
+                let initialAdid = await BinderyFolio4582AdjustTracker.shared.waitForInitialAdid(timeoutMs: 1000)
+                hubClient.updateAdjustAdid(initialAdid)
                 _ = try? await hubClient.syncWorkspace()
             }
             .onChange(of: scenePhase) { newPhase in
                 switch newPhase {
                 case .active:
-                    scheduleTrackingAuthorizationIfNeeded()
+                    aiService.refreshQuotaIfNewDay()
                     if wasBackground {
                         wasBackground = false
                         Task { @MainActor in
-                            await syncWorkspaceOnForegroundIfAllowed()
+                            await syncOnForegroundIfAllowed()
                         }
                     }
-                case .inactive:
-                    cancelPendingTrackingPrompt()
                 case .background:
-                    cancelPendingTrackingPrompt()
                     wasBackground = true
-                @unknown default:
+                default:
                     break
                 }
             }
@@ -123,63 +65,20 @@ struct QuobiZenApp: App {
     }
 
     @MainActor
-    private func scheduleTrackingAuthorizationIfNeeded() {
-        guard !BinderyTelemetryBootstrap.hasRequestedTrackingAuthorization else { return }
-        guard ATTrackingManager.trackingAuthorizationStatus == .notDetermined else {
-            BinderyTelemetryBootstrap.requestTrackingAuthorizationIfNeeded()
-            return
-        }
-        guard attPromptTask == nil else { return }
-        attPromptGeneration &+= 1
-        let expectedGeneration = attPromptGeneration
-        attPromptTask = Task { @MainActor in
-            defer {
-                if attPromptGeneration == expectedGeneration {
-                    attPromptTask = nil
-                }
-            }
-            try? await Task.sleep(nanoseconds: Self.attPromptDelayNanoseconds)
-            guard !Task.isCancelled,
-                  attPromptGeneration == expectedGeneration,
-                  scenePhase == .active else {
-                return
-            }
-            BinderyTelemetryBootstrap.requestTrackingAuthorizationIfNeeded()
-        }
-    }
-
-    @MainActor
-    private func cancelPendingTrackingPrompt() {
-        attPromptGeneration &+= 1
-        attPromptTask?.cancel()
-        attPromptTask = nil
-    }
-
-    @MainActor
-    private func syncWorkspaceForAdidIfNeeded(_ adid: String) async {
-        latestAdjustAdid = adid
-        guard lastSyncedAdid != adid else { return }
-        lastSyncedAdid = adid
-        lastWorkspaceSyncAt = Date()
-        _ = try? await hubClient.syncWorkspace(adjustAdid: adid)
-    }
-
-    @MainActor
-    private func syncWorkspaceOnForegroundIfAllowed() async {
+    private func syncOnForegroundIfAllowed() async {
         let now = Date()
-        if let last = lastWorkspaceSyncAt,
-           now.timeIntervalSince(last) < Self.foregroundSyncCooldownSeconds {
+        if let last = lastSyncAt, now.timeIntervalSince(last) < Self.foregroundSyncCooldownSeconds {
             return
         }
-        lastWorkspaceSyncAt = now
+        lastSyncAt = now
         if hubClient.activePortalURL != nil {
             do {
                 _ = try await hubClient.refreshSession()
                 return
             } catch {
-                // Fall back to workspace re-sync when session refresh fails.
+                // Fall back to workspace sync on refresh failure.
             }
         }
-        _ = try? await hubClient.syncWorkspace(adjustAdid: latestAdjustAdid)
+        _ = try? await hubClient.syncWorkspace()
     }
 }

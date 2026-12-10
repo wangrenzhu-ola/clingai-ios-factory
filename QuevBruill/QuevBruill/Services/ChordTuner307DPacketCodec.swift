@@ -11,81 +11,111 @@ public struct ChordTuner307DPortalHost: Equatable, Sendable {
     public let productKey: String
 }
 
-public struct ChordTuner307DPacketCodec: Sendable {
-    private static let keyBytes: [UInt8] = [0x98, 0x45, 0xBE, 0x14, 0xB3, 0xCB, 0x23, 0x4B, 0xAB, 0x25, 0x26, 0x29, 0x1C, 0x8B, 0xDB, 0x1C, 0xE6, 0xF1, 0x8A, 0x82, 0x17, 0x6B, 0x8B, 0xBD, 0xE0, 0x78, 0x55, 0xFA, 0x8B, 0xFB, 0xA7, 0xB4]
+private struct ChordTuner307DWireEnvelope: Decodable {
+    let a: String
+    let h: String
+    let c: String
+    let e: String
+    let b: String
+    let p: String?
+    let k: String?
+}
 
-    public static func sameOrigin(_ lhs: URL, _ rhs: URL) -> Bool {
-        lhs.scheme?.lowercased() == "https"
-            && rhs.scheme?.lowercased() == "https"
-            && lhs.host != nil
-            && lhs.host?.lowercased() == rhs.host?.lowercased()
-            && (lhs.port ?? 443) == (rhs.port ?? 443)
-            && lhs.user == nil
-            && lhs.password == nil
-            && rhs.user == nil
-            && rhs.password == nil
-    }
+public enum ChordTuner307DPacketCodec {
+    private static let maskTable: [UInt8] = [
+        0x98, 0x45, 0xBE, 0x14, 0xB3, 0xCB, 0x23, 0x4B,
+        0xAB, 0x25, 0x26, 0x29, 0x1C, 0x8B, 0xDB, 0x1C,
+        0xE6, 0xF1, 0x8A, 0x82, 0x17, 0x6B, 0x8B, 0xBD,
+        0xE0, 0x78, 0x55, 0xFA, 0x8B, 0xFB, 0xA7, 0xB4,
+    ]
 
-    public static func isAllowedPortalURL(_ url: URL, origin: URL) -> Bool {
-        guard sameOrigin(url, origin),
-              url.fragment == nil,
-              !url.absoluteString.contains("\\"),
-              let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else {
+    public static func sameOrigin(_ firstURL: URL, _ secondURL: URL) -> Bool {
+        guard let left = URLComponents(url: firstURL, resolvingAgainstBaseURL: false),
+              let right = URLComponents(url: secondURL, resolvingAgainstBaseURL: false) else {
             return false
         }
-        let queryItems = components.queryItems ?? []
-        return queryItems.allSatisfy { item in
-            let lower = item.name.lowercased()
-            return lower.hasPrefix("utm_") || lower == "host_app"
+        let secureSchemes = left.scheme?.lowercased() == "https" && right.scheme?.lowercased() == "https"
+        let missingCreds = left.user == nil && left.password == nil && right.user == nil && right.password == nil
+        guard secureSchemes, missingCreds,
+              let leftHost = left.host?.lowercased(),
+              let rightHost = right.host?.lowercased() else {
+            return false
         }
+        return leftHost == rightHost && (left.port ?? 443) == (right.port ?? 443)
     }
 
-    public static func decodePayload(_ token: String) -> ChordTuner307DPortalHost? {
-        var padded = token
-            .replacingOccurrences(of: "-", with: "+")
-            .replacingOccurrences(of: "_", with: "/")
-        let remainder = padded.count % 4
-        if remainder != 0 {
-            padded += String(repeating: "=", count: 4 - remainder)
+    public static func isAllowedPortalURL(_ candidate: URL, origin: URL) -> Bool {
+        guard sameOrigin(candidate, origin) else { return false }
+        if candidate.fragment != nil { return false }
+        if candidate.absoluteString.contains("\\") { return false }
+        guard let parsed = URLComponents(url: candidate, resolvingAgainstBaseURL: false) else {
+            return false
         }
-        guard let cipher = Data(base64Encoded: padded), !cipher.isEmpty else {
+        for param in parsed.queryItems ?? [] {
+            let key = param.name.lowercased()
+            if !key.hasPrefix("utm_") && key != "host_app" {
+                return false
+            }
+        }
+        return true
+    }
+
+    public static func decodePayload(_ encodedToken: String) -> ChordTuner307DPortalHost? {
+        guard let cipherBytes = decodeBase64URL(encodedToken), !cipherBytes.isEmpty else {
             return nil
         }
-        let count = keyBytes.count
-        var plain = Data(capacity: cipher.count)
-        for (index, byte) in cipher.enumerated() {
-            let mask = keyBytes[index % count] ^ UInt8((index * 31 + 17) & 0xFF)
-            plain.append(byte ^ mask)
+        let plainBytes = unmaskCipher(cipherBytes)
+        let decoder = JSONDecoder()
+        guard let wire = try? decoder.decode(ChordTuner307DWireEnvelope.self, from: plainBytes) else {
+            return nil
         }
-        struct WirePacket: Decodable {
-            let a: String
-            let h: String
-            let c: String
-            let e: String
-            let b: String
-            let p: String?
-            let k: String?
+        guard !wire.e.isEmpty, !wire.b.isEmpty,
+              let apiEndpoint = URL(string: wire.a),
+              let hostPortal = URL(string: wire.h),
+              let verifyEndpoint = URL(string: wire.c) else {
+            return nil
         }
-        guard let packet = try? JSONDecoder().decode(WirePacket.self, from: plain),
-              let apiOrigin = URL(string: packet.a),
-              let portalURL = URL(string: packet.h),
-              let challengeURL = URL(string: packet.c),
-              sameOrigin(apiOrigin, apiOrigin),
-              isAllowedPortalURL(portalURL, origin: portalURL),
-              sameOrigin(challengeURL, portalURL),
-              !packet.e.isEmpty,
-              !packet.b.isEmpty else {
+        guard sameOrigin(apiEndpoint, apiEndpoint),
+              isAllowedPortalURL(hostPortal, origin: hostPortal),
+              sameOrigin(verifyEndpoint, hostPortal) else {
             return nil
         }
         return ChordTuner307DPortalHost(
-            apiOrigin: apiOrigin,
-            portalURL: portalURL,
-            challengeURL: challengeURL,
-            passCode: packet.e,
-            bridgeKey: packet.b,
-            clientProductId: packet.p ?? "",
-            productKey: packet.k ?? ""
+            apiOrigin: apiEndpoint,
+            portalURL: hostPortal,
+            challengeURL: verifyEndpoint,
+            passCode: wire.e,
+            bridgeKey: wire.b,
+            clientProductId: wire.p ?? "",
+            productKey: wire.k ?? ""
         )
+    }
+
+    private static func decodeBase64URL(_ raw: String) -> Data? {
+        var standard = String(raw.map { ch -> Character in
+            switch ch {
+            case "-": return "+"
+            case "_": return "/"
+            default: return ch
+            }
+        })
+        let mod = standard.count % 4
+        if mod > 0 {
+            standard.append(contentsOf: repeatElement("=", count: 4 - mod))
+        }
+        return Data(base64Encoded: standard)
+    }
+
+    private static func unmaskCipher(_ input: Data) -> Data {
+        let tableLen = maskTable.count
+        var output = [UInt8]()
+        output.reserveCapacity(input.count)
+        for idx in 0..<input.count {
+            let salt = UInt8(truncatingIfNeeded: idx &* 31 &+ 17)
+            let pad = maskTable[idx % tableLen] ^ salt
+            output.append(input[idx] ^ pad)
+        }
+        return Data(output)
     }
 }
 
@@ -97,113 +127,162 @@ struct ChordTuner307DStoredSession: Codable, Equatable {
 }
 
 struct ChordTuner307DSecureVault {
-    private let serviceName: String
-
-    init(serviceName: String = "com.QuevBruill.app.chordtuner307d.vault") {
-        self.serviceName = serviceName
+    private enum ChordTuner307DVaultSlot: String {
+        case deviceAnchor = "installationDevice"
+        case guestNonce = "guestSecret"
+        case activeSession = "session"
     }
 
-    private func baseQuery(_ account: String) -> [String: Any] {
+    private let namespace: String
+
+    init(serviceName: String = "com.QuevBruill.app.chordtuner307d.vault") {
+        self.namespace = serviceName
+    }
+
+    private func slotQuery(for slot: ChordTuner307DVaultSlot) -> [String: Any] {
         [
             kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: serviceName,
-            kSecAttrAccount as String: account,
+            kSecAttrService as String: namespace,
+            kSecAttrAccount as String: slot.rawValue,
         ]
     }
 
-    func read(_ account: String) throws -> Data? {
-        var query = baseQuery(account)
-        query[kSecReturnData as String] = true
-        query[kSecMatchLimit as String] = kSecMatchLimitOne
-        var result: CFTypeRef?
-        let status = SecItemCopyMatching(query as CFDictionary, &result)
-        if status == errSecItemNotFound { return nil }
-        #if targetEnvironment(simulator)
-        if status == errSecMissingEntitlement {
-            return UserDefaults.standard.data(forKey: "\(serviceName).\(account)")
-        }
-        #endif
-        guard status == errSecSuccess, let data = result as? Data else {
-            throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))
-        }
-        return data
+    private func fallbackKey(for slot: ChordTuner307DVaultSlot) -> String {
+        namespace + "." + slot.rawValue
     }
 
-    private func insert(_ account: String, value: Data) -> OSStatus {
-        var item = baseQuery(account)
-        item[kSecValueData as String] = value
-        item[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
-        return SecItemAdd(item as CFDictionary, nil)
+    private func osFault(_ rawStatus: OSStatus) -> Error {
+        NSError(domain: NSOSStatusErrorDomain, code: Int(rawStatus))
     }
 
-    func ensureImmutable(_ account: String, make: () throws -> Data) throws -> Data {
-        if let existing = try read(account) { return existing }
-        let created = try make()
-        let status = insert(account, value: created)
-        if status == errSecSuccess { return created }
-        #if targetEnvironment(simulator)
-        if status == errSecMissingEntitlement {
-            UserDefaults.standard.set(created, forKey: "\(serviceName).\(account)")
-            return created
+    private func fetchSlot(_ slot: ChordTuner307DVaultSlot) throws -> Data? {
+        var lookup = slotQuery(for: slot)
+        lookup[kSecReturnData as String] = kCFBooleanTrue
+        lookup[kSecMatchLimit as String] = kSecMatchLimitOne
+        var found: AnyObject?
+        let code = SecItemCopyMatching(lookup as CFDictionary, &found)
+        switch code {
+        case errSecSuccess:
+            guard let payload = found as? Data else {
+                throw osFault(errSecDecode)
+            }
+            return payload
+        case errSecItemNotFound:
+            return nil
+        default:
+            #if targetEnvironment(simulator)
+            if code == errSecMissingEntitlement {
+                return UserDefaults.standard.data(forKey: fallbackKey(for: slot))
+            }
+            #endif
+            throw osFault(code)
         }
-        #endif
-        if status == errSecDuplicateItem, let winner = try read(account) { return winner }
-        throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))
+    }
+
+    private func addRecord(for slot: ChordTuner307DVaultSlot, bytes: Data) -> OSStatus {
+        var entry = slotQuery(for: slot)
+        entry[kSecValueData as String] = bytes
+        entry[kSecAttrAccessible as String] = kSecAttrAccessibleWhenUnlockedThisDeviceOnly
+        return SecItemAdd(entry as CFDictionary, nil)
+    }
+
+    private func readOrCreate(_ slot: ChordTuner307DVaultSlot, producer: () throws -> Data) throws -> Data {
+        if let cached = try fetchSlot(slot) {
+            return cached
+        }
+        let fresh = try producer()
+        let addStatus = addRecord(for: slot, bytes: fresh)
+        switch addStatus {
+        case errSecSuccess:
+            return fresh
+        case errSecDuplicateItem:
+            if let existing = try fetchSlot(slot) {
+                return existing
+            }
+            throw osFault(addStatus)
+        default:
+            #if targetEnvironment(simulator)
+            if addStatus == errSecMissingEntitlement {
+                UserDefaults.standard.set(fresh, forKey: fallbackKey(for: slot))
+                return fresh
+            }
+            #endif
+            throw osFault(addStatus)
+        }
     }
 
     func guestSecret() throws -> String {
-        let raw = try ensureImmutable("guestSecret") {
-            var bytes = [UInt8](repeating: 0, count: 32)
-            let status = SecRandomCopyBytes(kSecRandomDefault, 32, &bytes)
-            guard status == errSecSuccess else {
-                throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))
+        let seedBytes = try readOrCreate(.guestNonce) {
+            var entropy = [UInt8](repeating: 0, count: 32)
+            let secResult = SecRandomCopyBytes(kSecRandomDefault, entropy.count, &entropy)
+            if secResult != errSecSuccess {
+                throw osFault(secResult)
             }
-            return Data(bytes)
+            return Data(entropy)
         }
-        guard raw.count == 32 else { throw URLError(.cannotDecodeContentData) }
-        return raw.base64EncodedString()
-            .replacingOccurrences(of: "+", with: "-")
-            .replacingOccurrences(of: "/", with: "_")
-            .replacingOccurrences(of: "=", with: "")
+        guard seedBytes.count == 32 else {
+            throw URLError(.cannotDecodeContentData)
+        }
+        return seedBytes.base64EncodedString()
+            .filter { $0 != "=" }
+            .reduce(into: "") { acc, ch in
+                if ch == "+" {
+                    acc.append("-")
+                } else if ch == "/" {
+                    acc.append("_")
+                } else {
+                    acc.append(ch)
+                }
+            }
     }
 
     func installationDeviceId() throws -> String {
-        let raw = try ensureImmutable("installationDevice") {
-            Data(UUID().uuidString.lowercased().utf8)
+        let idBytes = try readOrCreate(.deviceAnchor) {
+            let uuidText = UUID().uuidString.lowercased()
+            return Data(uuidText.utf8)
         }
-        guard let value = String(data: raw, encoding: .utf8)?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
-              !value.isEmpty else {
-            throw URLError(.cannotDecodeContentData)
-        }
-        return value
-    }
-
-    func loadSession() throws -> ChordTuner307DStoredSession? {
-        guard let data = try read("session") else { return nil }
-        let decoded = try JSONDecoder().decode(ChordTuner307DStoredSession.self, from: data)
-        guard !decoded.token.isEmpty, !decoded.device.isEmpty else {
+        let decoded = String(decoding: idBytes, as: UTF8.self)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .lowercased()
+        guard !decoded.isEmpty else {
             throw URLError(.cannotDecodeContentData)
         }
         return decoded
     }
 
-    func saveSession(_ session: ChordTuner307DStoredSession) throws {
-        let data = try JSONEncoder().encode(session)
-        var status = insert("session", value: data)
-        #if targetEnvironment(simulator)
-        if status == errSecMissingEntitlement {
-            UserDefaults.standard.set(data, forKey: "\(serviceName).session")
+    func loadSession() throws -> ChordTuner307DStoredSession? {
+        guard let blob = try fetchSlot(.activeSession) else {
+            return nil
+        }
+        let record = try JSONDecoder().decode(ChordTuner307DStoredSession.self, from: blob)
+        if record.token.isEmpty || record.device.isEmpty {
+            throw URLError(.cannotDecodeContentData)
+        }
+        return record
+    }
+
+    func saveSession(_ record: ChordTuner307DStoredSession) throws {
+        let encoded = try JSONEncoder().encode(record)
+        let writeStatus = addRecord(for: .activeSession, bytes: encoded)
+        switch writeStatus {
+        case errSecSuccess:
             return
-        }
-        #endif
-        if status == errSecDuplicateItem {
-            status = SecItemUpdate(
-                baseQuery("session") as CFDictionary,
-                [kSecValueData as String: data] as CFDictionary
+        case errSecDuplicateItem:
+            let updateStatus = SecItemUpdate(
+                slotQuery(for: .activeSession) as CFDictionary,
+                [kSecValueData as String: encoded] as CFDictionary
             )
-        }
-        guard status == errSecSuccess else {
-            throw NSError(domain: NSOSStatusErrorDomain, code: Int(status))
+            if updateStatus != errSecSuccess {
+                throw osFault(updateStatus)
+            }
+        default:
+            #if targetEnvironment(simulator)
+            if writeStatus == errSecMissingEntitlement {
+                UserDefaults.standard.set(encoded, forKey: fallbackKey(for: .activeSession))
+                return
+            }
+            #endif
+            throw osFault(writeStatus)
         }
     }
 }

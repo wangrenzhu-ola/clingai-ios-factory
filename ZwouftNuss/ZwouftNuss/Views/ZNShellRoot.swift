@@ -1,15 +1,15 @@
 import SwiftUI
 
 struct ZNShellRoot: View {
-    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.scenePhase) private var activePhase
 
     var body: some View {
         ZNShellTabs()
             .task {
-                RoomScale6195TrackingConsentCoordinator.shared.requestIfNeeded(scenePhase: scenePhase)
+                RoomScale6195TrackingConsentCoordinator.shared.evaluateTrackingPrompt(phase: activePhase)
             }
-            .onChange(of: scenePhase) { newPhase in
-                RoomScale6195TrackingConsentCoordinator.shared.requestIfNeeded(scenePhase: newPhase)
+            .onChange(of: activePhase) { nextPhase in
+                RoomScale6195TrackingConsentCoordinator.shared.evaluateTrackingPrompt(phase: nextPhase)
             }
     }
 }

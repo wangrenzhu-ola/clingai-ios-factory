@@ -18,7 +18,7 @@ struct TunePiece: Identifiable, Codable, Equatable {
     var sortOrder: Int
 }
 
-struct Notice: Identifiable {
+struct QBNotice: Identifiable {
     let id = UUID()
     let message: String
 }

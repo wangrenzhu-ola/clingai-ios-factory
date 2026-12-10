@@ -7,16 +7,16 @@ struct FitsView: View {
     @State private var minutesText = "15"
 
     var body: some View {
-        PageScaffold(
+        QBPageScaffold(
             title: "Fits in the time",
             subtitle: "Divide the minutes you have by the length of one pass. Only full passes are counted. The leftover seconds are not another play-through."
         ) {
-            SoftDecimalField(title: "Tempo (bpm)", text: $bpmText)
-            SoftDecimalField(title: "Beats per bar", text: $beatsText)
-            SoftDecimalField(title: "Bars", text: $barsText)
-            SoftDecimalField(title: "Minutes you have", text: $minutesText)
-            ManualBlock(title: "Result", text: result)
-            LimitNote()
+            QBDecimalInput(title: "Tempo (bpm)", text: $bpmText)
+            QBDecimalInput(title: "Beats per bar", text: $beatsText)
+            QBDecimalInput(title: "Bars", text: $barsText)
+            QBDecimalInput(title: "Minutes you have", text: $minutesText)
+            QBManualCard(title: "Result", text: result)
+            QBLimitNote()
         }
     }
 

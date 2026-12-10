@@ -2,8 +2,8 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>AdjustAppToken</key>
-	<string>PLACEHOLDER_ADJUST_APP_TOKEN</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>Check page signature alignment and cover board squareness inside the Bindery Sight Bench reticle.</string>
 	<key>NSMicrophoneUsageDescription</key>

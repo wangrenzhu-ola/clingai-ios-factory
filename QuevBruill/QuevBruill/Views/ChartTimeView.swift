@@ -6,23 +6,23 @@ struct ChartTimeView: View {
     @State private var barsText = "32"
 
     var body: some View {
-        PageScaffold(
+        QBPageScaffold(
             eyebrow: "QuevBruill",
             title: "Chart time",
             subtitle: "One pass is the beat length times the beats in a bar times the number of bars. Repeats and fermatas are not included unless you add bars for them.",
             showsBack: false
         ) {
-            SoftDecimalField(title: "Tempo (bpm)", text: $bpmText)
-            SoftDecimalField(title: "Beats per bar", text: $beatsText)
-            SoftDecimalField(title: "Bars", text: $barsText)
-            ManualBlock(title: "Result", text: result)
-            AppLink(destination: RepeatsView()) {
-                SoftCard { SoftLinkLabel(title: "Repeats", detail: "The same pass played several times", symbol: "arrow.2.circlepath") }
+            QBDecimalInput(title: "Tempo (bpm)", text: $bpmText)
+            QBDecimalInput(title: "Beats per bar", text: $beatsText)
+            QBDecimalInput(title: "Bars", text: $barsText)
+            QBManualCard(title: "Result", text: result)
+            QBNavLink(destination: RepeatsView()) {
+                QBSoftCard { QBLinkLabel(title: "Repeats", detail: "The same pass played several times", symbol: "arrow.2.circlepath") }
             }
-            AppLink(destination: FitsView()) {
-                SoftCard { SoftLinkLabel(title: "Fits in the time", detail: "How many full passes fit in the minutes you have", symbol: "clock") }
+            QBNavLink(destination: FitsView()) {
+                QBSoftCard { QBLinkLabel(title: "Fits in the time", detail: "How many full passes fit in the minutes you have", symbol: "clock") }
             }
-            LimitNote()
+            QBLimitNote()
         }
     }
 

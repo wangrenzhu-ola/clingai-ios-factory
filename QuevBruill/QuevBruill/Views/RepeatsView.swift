@@ -7,16 +7,16 @@ struct RepeatsView: View {
     @State private var timesText = "3"
 
     var body: some View {
-        PageScaffold(
+        QBPageScaffold(
             title: "Repeats",
             subtitle: "Multiply one pass by how many times you will play it straight through. A gap between passes is not added."
         ) {
-            SoftDecimalField(title: "Tempo (bpm)", text: $bpmText)
-            SoftDecimalField(title: "Beats per bar", text: $beatsText)
-            SoftDecimalField(title: "Bars", text: $barsText)
-            SoftDecimalField(title: "Times through", text: $timesText)
-            ManualBlock(title: "Result", text: result)
-            LimitNote()
+            QBDecimalInput(title: "Tempo (bpm)", text: $bpmText)
+            QBDecimalInput(title: "Beats per bar", text: $beatsText)
+            QBDecimalInput(title: "Bars", text: $barsText)
+            QBDecimalInput(title: "Times through", text: $timesText)
+            QBManualCard(title: "Result", text: result)
+            QBLimitNote()
         }
     }
 

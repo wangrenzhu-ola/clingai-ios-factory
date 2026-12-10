@@ -2,107 +2,120 @@ import SwiftUI
 import UIKit
 
 struct TunesView: View {
-    @EnvironmentObject private var store: TuneStore
-    @State private var query = ""
-    @State private var selectedStatus: TuneStatus?
-    @State private var copiedSetlist = false
+    @EnvironmentObject private var tuneCatalog: TuneStore
+    @State private var searchQuery = ""
+    @State private var activeFilter: TuneStatus?
+    @State private var copiedSummary = false
 
-    private var filteredTunes: [TunePiece] {
-        let trimmed = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        return store.sortedTunes().filter { tune in
-            let matchesStatus = selectedStatus == nil || tune.status == selectedStatus
-            let matchesQuery = trimmed.isEmpty
-                || tune.name.lowercased().contains(trimmed)
-                || tune.notes.lowercased().contains(trimmed)
-            return matchesStatus && matchesQuery
+    private var matchingTunes: [TunePiece] {
+        let needle = searchQuery.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return tuneCatalog.sortedTunes().filter { piece in
+            let statusOK = activeFilter == nil || piece.status == activeFilter
+            let textOK = needle.isEmpty
+                || piece.name.lowercased().contains(needle)
+                || piece.notes.lowercased().contains(needle)
+            return statusOK && textOK
         }
     }
 
     var body: some View {
-        PageScaffold(
+        QBPageScaffold(
             eyebrow: "QuevBruill",
             title: "Tunes",
             subtitle: "Save a tempo, the beats in each bar, and how many bars are on the page. The length of one pass is calculated on this iPhone.",
             showsBack: false
         ) {
-            if let note = store.startupNote {
-                SoftCard {
-                    Text(note).font(.system(size: 14)).foregroundColor(AppColor.accent).fixedSize(horizontal: false, vertical: true)
+            if let note = tuneCatalog.startupNote {
+                QBSoftCard {
+                    Text(note)
+                        .font(.system(size: 14))
+                        .foregroundColor(QBPalette.accent)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            if store.persistError != nil {
-                SoftCard {
-                    Text(store.persistError ?? "").font(.system(size: 14)).foregroundColor(AppColor.danger).fixedSize(horizontal: false, vertical: true)
+            if let saveProblem = tuneCatalog.persistError {
+                QBSoftCard {
+                    Text(saveProblem)
+                        .font(.system(size: 14))
+                        .foregroundColor(QBPalette.danger)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            AppLink(destination: TuneEditorView(tuneId: nil)) {
-                SoftCard {
-                    SoftLinkLabel(title: "New tune", detail: "Tempo, meter, bar count", symbol: "plus.circle")
+            QBNavLink(destination: TuneEditorView(tuneId: nil)) {
+                QBSoftCard {
+                    QBLinkLabel(title: "New tune", detail: "Tempo, meter, bar count", symbol: "plus.circle")
                 }
             }
-            let items = store.sortedTunes()
-            if !items.isEmpty {
-                SoftTextField(title: "Filter tunes", text: $query)
+            let savedItems = tuneCatalog.sortedTunes()
+            if !savedItems.isEmpty {
+                QBTextInput(title: "Filter tunes", text: $searchQuery)
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {
-                        statusChip(label: "All (\(items.count))", target: nil)
-                        ForEach(TuneStatus.allCases) { st in
-                            let cnt = items.filter { $0.status == st }.count
-                            statusChip(label: "\(st.rawValue) (\(cnt))", target: st)
+                        filterPill(caption: "All (\(savedItems.count))", target: nil)
+                        ForEach(TuneStatus.allCases) { state in
+                            let matchedCount = savedItems.filter { $0.status == state }.count
+                            filterPill(caption: "\(state.rawValue) (\(matchedCount))", target: state)
                         }
                     }
                 }
-                QuietButton(title: copiedSetlist ? "Copied setlist summary" : "Copy setlist summary") {
-                    UIPasteboard.general.string = setlistText(from: filteredTunes)
-                    copiedSetlist = true
+                QBQuietButton(title: copiedSummary ? "Copied setlist summary" : "Copy setlist summary") {
+                    UIPasteboard.general.string = renderSetlistSummary(from: matchingTunes)
+                    copiedSummary = true
                 }
             }
-            if items.isEmpty {
-                EmptyHint(text: "No tunes yet. Thirty-two bars of 4/4 at 120 beats per minute last 1 min 4 sec.")
-            } else if filteredTunes.isEmpty {
-                EmptyHint(text: "No tunes match the current filter.")
+            if savedItems.isEmpty {
+                QBEmptyHint(text: "No tunes yet. Thirty-two bars of 4/4 at 120 beats per minute last 1 min 4 sec.")
+            } else if matchingTunes.isEmpty {
+                QBEmptyHint(text: "No tunes match the current filter.")
             } else {
-                ForEach(filteredTunes) { tune in
-                    AppLink(destination: TuneDetailView(tuneId: tune.id)) {
-                        SoftCard { TuneCardBody(tune: tune) }
+                ForEach(matchingTunes) { piece in
+                    QBNavLink(destination: TuneDetailView(tuneId: piece.id)) {
+                        QBSoftCard { TuneCardBody(tune: piece) }
                     }
                 }
             }
-            LimitNote()
+            QBLimitNote()
         }
     }
 
-    private func statusChip(label: String, target: TuneStatus?) -> some View {
-        let active = selectedStatus == target
-        return Button(action: { selectedStatus = target }) {
-            Text(label)
+    private func filterPill(caption: String, target: TuneStatus?) -> some View {
+        let selected = activeFilter == target
+        return Button {
+            activeFilter = target
+        } label: {
+            Text(caption)
                 .font(.caption.weight(.semibold))
-                .foregroundColor(active ? .white : AppColor.ink)
+                .foregroundColor(selected ? .white : QBPalette.ink)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 7)
-                .background(Capsule().fill(active ? AppColor.accent : AppColor.inset))
+                .background(Capsule().fill(selected ? QBPalette.accent : QBPalette.inset))
         }
-        .buttonStyle(PlainButtonStyle())
+        .buttonStyle(.plain)
     }
 
-    private func setlistText(from list: [TunePiece]) -> String {
-        list.map { tune in
-            let sec = TempoMath.chartSeconds(bpm: tune.bpm, beatsPerBar: tune.beatsPerBar, bars: tune.bars)
-            return "- \(tune.name) [\(tune.status.rawValue)]: \(TempoMath.trim(tune.bpm)) bpm, \(tune.beatsPerBar)/4, \(tune.bars) bars (\(TempoMath.clock(sec)))"
+    private func renderSetlistSummary(from pieces: [TunePiece]) -> String {
+        pieces.map { piece in
+            let totalSec = TempoMath.chartSeconds(bpm: piece.bpm, beatsPerBar: piece.beatsPerBar, bars: piece.bars)
+            return "- \(piece.name) [\(piece.status.rawValue)]: \(TempoMath.trim(piece.bpm)) bpm, \(piece.beatsPerBar)/4, \(piece.bars) bars (\(TempoMath.clock(totalSec)))"
         }.joined(separator: "\n")
     }
 }
 
 struct TuneCardBody: View {
     let tune: TunePiece
+
     var body: some View {
-        let seconds = TempoMath.chartSeconds(bpm: tune.bpm, beatsPerBar: tune.beatsPerBar, bars: tune.bars)
+        let duration = TempoMath.chartSeconds(bpm: tune.bpm, beatsPerBar: tune.beatsPerBar, bars: tune.bars)
         VStack(alignment: .leading, spacing: 8) {
-            Text(tune.name).font(.system(size: 20, weight: .bold)).foregroundColor(AppColor.ink)
+            Text(tune.name)
+                .font(.system(size: 20, weight: .bold))
+                .foregroundColor(QBPalette.ink)
             Text("\(tune.status.rawValue) · \(TempoMath.trim(tune.bpm)) bpm · \(tune.beatsPerBar)/4 · \(tune.bars) bars")
-                .font(.system(size: 14)).foregroundColor(AppColor.inkSecondary)
-            Text(TempoMath.clock(seconds))
-                .font(.system(size: 16, weight: .semibold)).foregroundColor(AppColor.accent)
+                .font(.system(size: 14))
+                .foregroundColor(QBPalette.inkSecondary)
+            Text(TempoMath.clock(duration))
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundColor(QBPalette.accent)
         }
     }
 }

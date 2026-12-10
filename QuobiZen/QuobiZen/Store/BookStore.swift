@@ -82,7 +82,11 @@ final class BookStore: ObservableObject {
     }
 
     private func load() {
-        guard FileManager.default.fileExists(atPath: fileURL.path) else { return }
+        if !FileManager.default.fileExists(atPath: fileURL.path) {
+            books = Self.defaultStarterBooks()
+            save()
+            return
+        }
         do {
             let data = try Data(contentsOf: fileURL)
             let file = try JSONDecoder().decode(BookFile.self, from: data)
@@ -96,6 +100,116 @@ final class BookStore: ObservableObject {
             books = []
             startupNote = "The saved book file could not be read, so QuobiZen started empty."
         }
+    }
+
+    private static func defaultStarterBooks() -> [BoundBook] {
+        [
+            BoundBook(
+                id: UUID(),
+                name: "Expedition Field Log",
+                sheetWidth: 17,
+                sheetHeight: 11,
+                folds: 3,
+                sheetsPerSignature: 6,
+                signatureCount: 2,
+                caliper: 0.004,
+                overhang: 0.125,
+                turnIn: 0.75,
+                notes: "Heavy waxed canvas cover with exposed Coptic linen thread.",
+                status: .sewing,
+                sortOrder: 1
+            ),
+            BoundBook(
+                id: UUID(),
+                name: "Grid Ledger",
+                sheetWidth: 17,
+                sheetHeight: 11,
+                folds: 3,
+                sheetsPerSignature: 6,
+                signatureCount: 2,
+                caliper: 0.004,
+                overhang: 0.125,
+                turnIn: 0.75,
+                notes: "Debossed slate grid canvas with yellow spine cord.",
+                status: .sewing,
+                sortOrder: 2
+            ),
+            BoundBook(
+                id: UUID(),
+                name: "Denim Octavo",
+                sheetWidth: 17,
+                sheetHeight: 11,
+                folds: 2,
+                sheetsPerSignature: 4,
+                signatureCount: 4,
+                caliper: 0.005,
+                overhang: 0.125,
+                turnIn: 0.75,
+                notes: "Heavy indigo canvas with signal-orange kettle stitching.",
+                status: .planning,
+                sortOrder: 3
+            ),
+            BoundBook(
+                id: UUID(),
+                name: "Workshop Field Sketch",
+                sheetWidth: 18,
+                sheetHeight: 12,
+                folds: 2,
+                sheetsPerSignature: 5,
+                signatureCount: 6,
+                caliper: 0.006,
+                overhang: 0.15,
+                turnIn: 0.75,
+                notes: "140 lb cold-press cotton signatures sewn on 3 linen tapes for studio sketching.",
+                status: .sewing,
+                sortOrder: 4
+            ),
+            BoundBook(
+                id: UUID(),
+                name: "Studio Slate Almanac",
+                sheetWidth: 22,
+                sheetHeight: 15,
+                folds: 3,
+                sheetsPerSignature: 4,
+                signatureCount: 8,
+                caliper: 0.0035,
+                overhang: 0.125,
+                turnIn: 0.875,
+                notes: "Full-sheet archival text stock with rounded spine liner and slate buckram case.",
+                status: .planning,
+                sortOrder: 5
+            ),
+            BoundBook(
+                id: UUID(),
+                name: "Indigo Folio Atlas",
+                sheetWidth: 19,
+                sheetHeight: 13,
+                folds: 1,
+                sheetsPerSignature: 8,
+                signatureCount: 4,
+                caliper: 0.007,
+                overhang: 0.1875,
+                turnIn: 1.0,
+                notes: "Single-fold folio plates with wide board square and deep 1-inch cloth turn-in.",
+                status: .sewing,
+                sortOrder: 6
+            ),
+            BoundBook(
+                id: UUID(),
+                name: "Pocket Orange Zine",
+                sheetWidth: 11,
+                sheetHeight: 8.5,
+                folds: 2,
+                sheetsPerSignature: 4,
+                signatureCount: 3,
+                caliper: 0.0045,
+                overhang: 0.125,
+                turnIn: 0.625,
+                notes: "Compact US Letter quarto pocket edition with waxed orange linen thread.",
+                status: .planning,
+                sortOrder: 7
+            )
+        ]
     }
 
     private func save() {

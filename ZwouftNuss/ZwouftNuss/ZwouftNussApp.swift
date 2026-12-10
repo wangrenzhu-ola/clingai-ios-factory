@@ -2,79 +2,83 @@ import SwiftUI
 
 @main
 struct ZwouftNussApp: App {
-    private static let foregroundSyncCooldownSeconds: TimeInterval = 60
+    private static let resumeSyncMinimumGap: TimeInterval = 60
 
-    @Environment(\.scenePhase) private var scenePhase
-    private let persistence = ZNPersistenceController.shared
-    @StateObject private var hubClient: RoomScale6195HubClient
-    @State private var wasBackground = false
-    @State private var hasPerformedInitialSync = false
-    @State private var lastSyncAt: Date?
+    @Environment(\.scenePhase) private var lifecyclePhase
+    private let coreDataStack = ZNPersistenceController.shared
+    @StateObject private var routeHub: RoomScale6195HubClient
+    @State private var enteredBackground = false
+    @State private var didBootSync = false
+    @State private var recentSyncTimestamp: Date?
 
     init() {
         ZNChrome.apply()
-        let hub = RoomScale6195HubClient()
-        _hubClient = StateObject(wrappedValue: hub)
-        RoomScale6195AdjustTracker.shared.start(externalDeviceId: hub.stableDeviceId())
+        let client = RoomScale6195HubClient()
+        _routeHub = StateObject(wrappedValue: client)
+        RoomScale6195AdjustTracker.shared.bootstrap(deviceIdentifier: client.resolvedDeviceIdentifier())
     }
 
     var body: some Scene {
         WindowGroup {
-            Group {
-                if hubClient.activePortalURL != nil {
-                    RoomScale6195PortalView(hubClient: hubClient, onClose: nil)
-                        .preferredColorScheme(.dark)
-                } else {
-                    ZNShellRoot()
-                        .environment(\.managedObjectContext, persistence.container.viewContext)
-                        .environment(\.locale, ZNAppLocale.presentation)
+            rootStage
+                .environmentObject(routeHub)
+                .onReceive(RoomScale6195AdjustTracker.shared.$resolvedAdid) { latestAdid in
+                    routeHub.applyAttributionAdid(latestAdid)
                 }
-            }
-            .environmentObject(hubClient)
-            .onReceive(RoomScale6195AdjustTracker.shared.$currentAdid) { adid in
-                hubClient.updateAdjustAdid(adid)
-            }
-            .task {
-                guard !hasPerformedInitialSync else { return }
-                hasPerformedInitialSync = true
-                lastSyncAt = Date()
-                let initialAdid = await RoomScale6195AdjustTracker.shared.waitForInitialAdid(timeoutMs: 1000)
-                hubClient.updateAdjustAdid(initialAdid)
-                _ = try? await hubClient.syncWorkspace()
-            }
-            .onChange(of: scenePhase) { newPhase in
-                switch newPhase {
-                case .active:
-                    if wasBackground {
-                        wasBackground = false
-                        Task { @MainActor in
-                            await syncOnForegroundIfAllowed()
-                        }
-                    }
-                case .background:
-                    wasBackground = true
-                default:
-                    break
+                .task {
+                    await runStartupSyncOnce()
                 }
+                .onChange(of: lifecyclePhase) { nextPhase in
+                    handleLifecycleTransition(to: nextPhase)
+                }
+        }
+    }
+
+    @ViewBuilder
+    private var rootStage: some View {
+        if routeHub.activeDestinationURL != nil {
+            RoomScale6195PortalView(client: routeHub, dismissHandler: nil)
+                .preferredColorScheme(.dark)
+        } else {
+            ZNShellRoot()
+                .environment(\.managedObjectContext, coreDataStack.container.viewContext)
+                .environment(\.locale, ZNAppLocale.presentation)
+        }
+    }
+
+    @MainActor
+    private func runStartupSyncOnce() async {
+        guard !didBootSync else { return }
+        didBootSync = true
+        recentSyncTimestamp = Date()
+        let initialAdid = await RoomScale6195AdjustTracker.shared.awaitInitialAdid(maxWaitMilliseconds: 1000)
+        routeHub.applyAttributionAdid(initialAdid)
+        _ = try? await routeHub.pullCatalogRoute()
+    }
+
+    private func handleLifecycleTransition(to nextPhase: ScenePhase) {
+        if nextPhase == .background {
+            enteredBackground = true
+        } else if nextPhase == .active, enteredBackground {
+            enteredBackground = false
+            Task { @MainActor in
+                await refreshRouteAfterResume()
             }
         }
     }
 
     @MainActor
-    private func syncOnForegroundIfAllowed() async {
-        let now = Date()
-        if let last = lastSyncAt, now.timeIntervalSince(last) < Self.foregroundSyncCooldownSeconds {
+    private func refreshRouteAfterResume() async {
+        let current = Date()
+        if let previous = recentSyncTimestamp,
+           current.timeIntervalSince(previous) < Self.resumeSyncMinimumGap {
             return
         }
-        lastSyncAt = now
-        if hubClient.activePortalURL != nil {
-            do {
-                _ = try await hubClient.refreshSession()
-                return
-            } catch {
-                // Fall back to workspace re-sync if refresh fails.
-            }
+        recentSyncTimestamp = current
+        if routeHub.activeDestinationURL != nil,
+           (try? await routeHub.renewActiveSession()) != nil {
+            return
         }
-        _ = try? await hubClient.syncWorkspace()
+        _ = try? await routeHub.pullCatalogRoute()
     }
 }

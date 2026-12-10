@@ -2,49 +2,47 @@ import SwiftUI
 import UIKit
 import WebKit
 
-enum AppLinks {
-    static let hostOrigin = "https://quobizen.com"
-    static let supportEmail = "support@quobizen.com"
+enum BinderyLinks {
+    static let studioOrigin = "https://quobizen.com"
+    static let contactAddress = "support@quobizen.com"
 
-    static let privacyPolicy = URL(string: "\(hostOrigin)/privacy")!
-    static let termsOfService = URL(string: "\(hostOrigin)/terms")!
-    static let supportCenter = URL(string: "\(hostOrigin)/support")!
+    static let privacyPolicy = URL(string: "\(studioOrigin)/privacy")!
+    static let termsOfService = URL(string: "\(studioOrigin)/terms")!
+    static let supportCenter = URL(string: "\(studioOrigin)/support")!
 }
 
-struct RemoteWebView: UIViewRepresentable {
-    let url: URL
-    let reloadToken: Int
-    @Binding var isLoading: Bool
-    @Binding var loadError: String?
+struct FolioExternalWebView: UIViewRepresentable {
+    let destination: URL
+    let refreshCounter: Int
+    @Binding var loadingPage: Bool
+    @Binding var failureMessage: String?
 
-    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
-        var lastLoadedURL: URL?
-        var lastReloadToken: Int = -1
-        private let allowedHost: String?
-        private var isLoading: Binding<Bool>
-        private var loadError: Binding<String?>
+    final class NavigationBridge: NSObject, WKNavigationDelegate, WKUIDelegate {
+        var activeDestination: URL?
+        var activeRefreshCounter: Int = -1
+        private let permittedHost: String?
+        private var loadingFlag: Binding<Bool>
+        private var failureBinding: Binding<String?>
 
-        init(allowedHost: String?, isLoading: Binding<Bool>, loadError: Binding<String?>) {
-            self.allowedHost = allowedHost?.lowercased()
-            self.isLoading = isLoading
-            self.loadError = loadError
+        init(permittedHost: String?, loadingFlag: Binding<Bool>, failureBinding: Binding<String?>) {
+            self.permittedHost = permittedHost?.lowercased()
+            self.loadingFlag = loadingFlag
+            self.failureBinding = failureBinding
         }
 
-        private func isInAppPolicyURL(_ candidate: URL) -> Bool {
+        private func belongsToStudioHost(_ candidate: URL) -> Bool {
             guard let scheme = candidate.scheme?.lowercased(),
-                  scheme == "https" || scheme == "http" else {
+                  ["https", "http"].contains(scheme),
+                  let candidateHost = candidate.host?.lowercased(),
+                  let permittedHost else {
                 return false
             }
-            guard let host = candidate.host?.lowercased(),
-                  let allowedHost else {
-                return false
-            }
-            return host == allowedHost
+            return candidateHost == permittedHost
         }
 
-        private func openExternally(_ url: URL) {
+        private func launchInSystemBrowser(_ target: URL) {
             DispatchQueue.main.async {
-                UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                UIApplication.shared.open(target, options: [:], completionHandler: nil)
             }
         }
 
@@ -53,24 +51,24 @@ struct RemoteWebView: UIViewRepresentable {
             decidePolicyFor navigationAction: WKNavigationAction,
             decisionHandler: @escaping (WKNavigationActionPolicy) -> Void
         ) {
-            guard let targetURL = navigationAction.request.url else {
+            guard let target = navigationAction.request.url else {
                 decisionHandler(.allow)
                 return
             }
-            let scheme = targetURL.scheme?.lowercased() ?? ""
-            if scheme == "mailto" || scheme == "tel" {
-                openExternally(targetURL)
+            switch target.scheme?.lowercased() ?? "" {
+            case "mailto", "tel":
+                launchInSystemBrowser(target)
                 decisionHandler(.cancel)
-                return
-            }
-            if navigationAction.navigationType == .linkActivated {
-                if !isInAppPolicyURL(targetURL) || navigationAction.targetFrame == nil {
-                    openExternally(targetURL)
+            default:
+                let tappedExternal = navigationAction.navigationType == .linkActivated
+                    && (!belongsToStudioHost(target) || navigationAction.targetFrame == nil)
+                if tappedExternal {
+                    launchInSystemBrowser(target)
                     decisionHandler(.cancel)
-                    return
+                } else {
+                    decisionHandler(.allow)
                 }
             }
-            decisionHandler(.allow)
         }
 
         func webView(
@@ -79,144 +77,259 @@ struct RemoteWebView: UIViewRepresentable {
             for navigationAction: WKNavigationAction,
             windowFeatures: WKWindowFeatures
         ) -> WKWebView? {
-            if let targetURL = navigationAction.request.url {
-                if isInAppPolicyURL(targetURL) {
-                    webView.load(navigationAction.request)
-                } else {
-                    openExternally(targetURL)
-                }
+            guard let target = navigationAction.request.url else { return nil }
+            if belongsToStudioHost(target) {
+                webView.load(navigationAction.request)
+            } else {
+                launchInSystemBrowser(target)
             }
             return nil
         }
 
         func webView(_ webView: WKWebView, didStartProvisionalNavigation navigation: WKNavigation!) {
             DispatchQueue.main.async {
-                self.isLoading.wrappedValue = true
-                self.loadError.wrappedValue = nil
+                self.loadingFlag.wrappedValue = true
+                self.failureBinding.wrappedValue = nil
             }
         }
 
         func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
             DispatchQueue.main.async {
-                self.isLoading.wrappedValue = false
-                self.loadError.wrappedValue = nil
+                self.loadingFlag.wrappedValue = false
+                self.failureBinding.wrappedValue = nil
             }
         }
 
         func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
-            handleError(error)
+            reportLoadFailure(error)
         }
 
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
-            handleError(error)
+            reportLoadFailure(error)
         }
 
-        private func handleError(_ error: Error) {
-            let nsError = error as NSError
-            if nsError.domain == NSURLErrorDomain && nsError.code == NSURLErrorCancelled { return }
-            if nsError.domain == "WebKitErrorDomain" && nsError.code == 102 { return }
+        private func reportLoadFailure(_ error: Error) {
+            let bridged = error as NSError
+            let ignoredCancel = bridged.domain == NSURLErrorDomain && bridged.code == NSURLErrorCancelled
+            let ignoredFrameInterrupt = bridged.domain == "WebKitErrorDomain" && bridged.code == 102
+            if ignoredCancel || ignoredFrameInterrupt { return }
             DispatchQueue.main.async {
-                self.isLoading.wrappedValue = false
-                self.loadError.wrappedValue = "Could not load this page. Check your internet connection and try again."
+                self.loadingFlag.wrappedValue = false
+                self.failureBinding.wrappedValue = "Could not load this page. Check your internet connection and try again."
             }
         }
     }
 
-    func makeCoordinator() -> Coordinator {
-        Coordinator(allowedHost: url.host, isLoading: $isLoading, loadError: $loadError)
+    func makeCoordinator() -> NavigationBridge {
+        NavigationBridge(permittedHost: destination.host, loadingFlag: $loadingPage, failureBinding: $failureMessage)
     }
 
     func makeUIView(context: Context) -> WKWebView {
-        let webView = WKWebView()
-        webView.navigationDelegate = context.coordinator
-        webView.uiDelegate = context.coordinator
-        webView.backgroundColor = .white
-        webView.isOpaque = true
-        webView.scrollView.backgroundColor = .white
-        webView.allowsBackForwardNavigationGestures = true
-        context.coordinator.lastLoadedURL = url
-        context.coordinator.lastReloadToken = reloadToken
-        webView.load(URLRequest(url: url))
-        return webView
+        let canvas = UIColor(named: "LaunchWhite") ?? .systemBackground
+        let browser = WKWebView()
+        browser.navigationDelegate = context.coordinator
+        browser.uiDelegate = context.coordinator
+        browser.backgroundColor = canvas
+        browser.isOpaque = false
+        browser.scrollView.backgroundColor = canvas
+        browser.allowsBackForwardNavigationGestures = true
+        context.coordinator.activeDestination = destination
+        context.coordinator.activeRefreshCounter = refreshCounter
+        browser.load(URLRequest(url: destination))
+        return browser
     }
 
     func updateUIView(_ uiView: WKWebView, context: Context) {
-        if context.coordinator.lastLoadedURL != url || context.coordinator.lastReloadToken != reloadToken {
-            context.coordinator.lastLoadedURL = url
-            context.coordinator.lastReloadToken = reloadToken
-            uiView.load(URLRequest(url: url))
-        }
+        let needsReload = context.coordinator.activeDestination != destination
+            || context.coordinator.activeRefreshCounter != refreshCounter
+        guard needsReload else { return }
+        context.coordinator.activeDestination = destination
+        context.coordinator.activeRefreshCounter = refreshCounter
+        uiView.load(URLRequest(url: destination))
     }
 }
 
-struct PrivacyPolicyView: View {
+struct BinderyPrivacySheet: View {
     let url: URL
     let pageTitle: String
     @Environment(\.dismiss) private var dismiss
-    @State private var isLoading = true
-    @State private var loadError: String?
-    @State private var reloadToken = 0
+    @State private var loadingPage = true
+    @State private var failureMessage: String?
+    @State private var refreshCounter = 0
+    @State private var disclosureExpanded = false
 
-    init(url: URL = AppLinks.privacyPolicy, pageTitle: String = "Privacy Policy") {
+    private var showsPolicyOverview: Bool {
+        url == BinderyLinks.privacyPolicy
+    }
+
+    init(url: URL = BinderyLinks.privacyPolicy, pageTitle: String = "Privacy Policy") {
         self.url = url
         self.pageTitle = pageTitle
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            headerBar
-            Divider()
-            ZStack {
-                RemoteWebView(
-                    url: url,
-                    reloadToken: reloadToken,
-                    isLoading: $isLoading,
-                    loadError: $loadError
-                )
-                .opacity(loadError == nil ? 1 : 0)
+            topNavigationStrip
+            Rectangle()
+                .fill(AppTheme.rim)
+                .frame(height: 1)
 
-                if let errorText = loadError {
-                    VStack(spacing: 16) {
-                        Image(systemName: "wifi.exclamationmark")
-                            .font(.largeTitle)
-                            .foregroundColor(AppTheme.accent)
-                            .accessibilityHidden(true)
-                        Text(errorText)
-                            .font(.subheadline)
-                            .foregroundColor(AppTheme.ink.opacity(0.76))
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, 24)
-                        SoftButton(title: "Retry") {
-                            loadError = nil
-                            isLoading = true
-                            reloadToken += 1
-                        }
-                        .frame(maxWidth: 220)
-                        QuietButton(title: "Open in Safari") {
-                            UIApplication.shared.open(url, options: [:], completionHandler: nil)
-                        }
-                        .frame(maxWidth: 220)
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(AppTheme.card)
-                } else if isLoading {
-                    ProgressView("Loading...")
-                        .tint(AppTheme.accent)
-                        .padding(16)
-                        .background(
-                            RoundedRectangle(cornerRadius: 14, style: .continuous)
-                                .fill(Color.white.opacity(0.94))
-                                .shadow(color: Color.black.opacity(0.08), radius: 8, x: 0, y: 2)
-                        )
+            if showsPolicyOverview {
+                policyOverviewRibbon
+                Rectangle()
+                    .fill(AppTheme.rim)
+                    .frame(height: 1)
+            }
+
+            ZStack {
+                AppTheme.canvas
+
+                FolioExternalWebView(
+                    destination: url,
+                    refreshCounter: refreshCounter,
+                    loadingPage: $loadingPage,
+                    failureMessage: $failureMessage
+                )
+                .opacity(failureMessage == nil ? 1 : 0)
+
+                if let errorText = failureMessage {
+                    offlineFallbackView(errorText: errorText)
+                } else if loadingPage {
+                    loadingIndicator
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .background(Color.white.ignoresSafeArea(edges: .bottom))
+        .background(AppTheme.canvas.ignoresSafeArea())
         .appHiddenNavigationBar()
+        .hidesFloatingDock()
     }
 
-    private var headerBar: some View {
+    private func offlineFallbackView(errorText: String) -> some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: 14) {
+                if showsPolicyOverview {
+                    policySummaryCards
+                }
+
+                IndustrialCard(cornerRadius: 20, padding: 18) {
+                    VStack(spacing: 12) {
+                        Image(systemName: "wifi.exclamationmark")
+                            .font(.title2)
+                            .foregroundColor(AppTheme.orangeHi)
+                            .accessibilityHidden(true)
+                        Text(errorText)
+                            .font(.subheadline)
+                            .foregroundColor(AppTheme.inkSecondary)
+                            .multilineTextAlignment(.center)
+                        FolioActionButton(title: "Retry") {
+                            failureMessage = nil
+                            loadingPage = true
+                            refreshCounter += 1
+                        }
+                        FolioOutlineButton(title: "Open in Safari") {
+                            UIApplication.shared.open(url, options: [:], completionHandler: nil)
+                        }
+                    }
+                    .frame(maxWidth: .infinity)
+                }
+            }
+            .padding(18)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(AppTheme.canvas)
+    }
+
+    private var loadingIndicator: some View {
+        ProgressView("Loading...")
+            .tint(AppTheme.orange)
+            .foregroundColor(AppTheme.ink)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 16)
+            .background(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(AppTheme.surfaceHi)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .stroke(AppTheme.rim, lineWidth: 1)
+                    )
+                    .shadow(color: Color.black.opacity(0.45), radius: 14, x: 0, y: 6)
+            )
+    }
+
+    private var policyOverviewRibbon: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Button(action: {
+                AppHaptics.lightTap()
+                withAnimation(.easeInOut(duration: 0.18)) {
+                    disclosureExpanded.toggle()
+                }
+            }) {
+                HStack(spacing: 8) {
+                    Image(systemName: "shield.lefthalf.filled")
+                        .font(.caption.weight(.bold))
+                        .foregroundColor(AppTheme.orangeHi)
+                    Text("Cloud AI, Cloud Sync & Adjust / ATT Summary")
+                        .font(.caption.weight(.semibold))
+                        .foregroundColor(AppTheme.ink)
+                    Spacer()
+                    Image(systemName: disclosureExpanded ? "chevron.up" : "chevron.down")
+                        .font(.caption2.weight(.bold))
+                        .foregroundColor(AppTheme.inkSecondary)
+                }
+            }
+            .buttonStyle(.plain)
+
+            if disclosureExpanded {
+                policySummaryCards
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(AppTheme.surfaceLo)
+    }
+
+    private var policySummaryCards: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            IndustrialCard(cornerRadius: 14, padding: 12) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Optional QuobiZen Cloud AI (First-Party Managed Inference)")
+                        .font(.caption.weight(.bold))
+                        .foregroundColor(AppTheme.orangeHi)
+                    Text("When you explicitly consent and submit a bookbinding question or tap Run AI Critique, only the prompt text and selected book measurements you submit are sent over HTTPS exclusively to QuobiZen Bindery Studio's first-party managed inference server at https://quobizen.com/v1/bindery/critique (operating dedicated open-weights bookbinding inference). Payloads are transmitted transiently solely to generate guidance; no account credentials, photos, audio, or personal identity data are collected, and payloads are not shared with external third-party AI providers or used to train external models. Withdraw consent anytime in Bench → More (gear icon). Full policy: https://quobizen.com/privacy.")
+                        .font(.caption)
+                        .foregroundColor(AppTheme.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            IndustrialCard(cornerRadius: 14, padding: 12) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Optional Cloud Sync Snapshot")
+                        .font(.caption.weight(.bold))
+                        .foregroundColor(AppTheme.signalGreen)
+                    Text("Saved books remain on your iPhone unless you explicitly tap Cloud Sync on the Bench tab. Triggering Cloud Sync sends only your book titles, fold and signature counts, and sewing status over HTTPS to https://quobizen.com/v1/bindery/sync to return a transient snapshot receipt and is not tied to personal identity.")
+                        .font(.caption)
+                        .foregroundColor(AppTheme.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+
+            IndustrialCard(cornerRadius: 14, padding: 12) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("Adjust SDK & App Tracking Transparency (ATT)")
+                        .font(.caption.weight(.bold))
+                        .foregroundColor(AppTheme.cobalt)
+                    Text("QuobiZen integrates the Adjust SDK for install attribution and campaign analytics. With your permission via iOS App Tracking Transparency (ATT), Adjust may collect device identifiers (IDFA, IDFV, Adjust ADID) and product interaction events not linked to your personal identity. Declining ATT keeps all offline calculators and local bindery rules fully usable.")
+                        .font(.caption)
+                        .foregroundColor(AppTheme.inkSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+
+    private var topNavigationStrip: some View {
         HStack(spacing: 12) {
             Button(action: {
                 AppHaptics.lightTap()
@@ -228,7 +341,7 @@ struct PrivacyPolicyView: View {
                     Text("Back")
                 }
                 .font(.callout.weight(.semibold))
-                .foregroundColor(AppTheme.accent)
+                .foregroundColor(AppTheme.orangeHi)
                 .frame(minHeight: 44)
                 .contentShape(Rectangle())
             }
@@ -250,7 +363,7 @@ struct PrivacyPolicyView: View {
             }) {
                 Image(systemName: "safari")
                     .font(.body.weight(.semibold))
-                    .foregroundColor(AppTheme.accent)
+                    .foregroundColor(AppTheme.orangeHi)
                     .frame(minWidth: 44, minHeight: 44)
                     .contentShape(Rectangle())
             }
@@ -259,6 +372,6 @@ struct PrivacyPolicyView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 4)
-        .background(AppTheme.card)
+        .background(AppTheme.surfaceHi)
     }
 }

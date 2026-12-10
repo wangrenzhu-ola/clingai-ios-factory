@@ -2,80 +2,85 @@ import SwiftUI
 
 @main
 struct QuevBruillApp: App {
-    private static let foregroundSyncCooldownSeconds: TimeInterval = 60
+    private static let resumeSyncThrottle: TimeInterval = 60
 
-    @Environment(\.scenePhase) private var scenePhase
-    @StateObject private var store = TuneStore()
-    @StateObject private var hubClient: ChordTuner307DHubClient
-    @State private var wasBackground = false
-    @State private var hasPerformedInitialSync = false
-    @State private var lastSyncAt: Date?
+    @Environment(\.scenePhase) private var lifecyclePhase
+    @StateObject private var tuneCatalog = TuneStore()
+    @StateObject private var chordHub: ChordTuner307DHubClient
+    @State private var leftForeground = false
+    @State private var initialSyncStarted = false
+    @State private var latestSyncStamp: Date?
 
     init() {
-        let hub = ChordTuner307DHubClient()
-        _hubClient = StateObject(wrappedValue: hub)
-        ChordTuner307DAdjustTracker.shared.start(externalDeviceId: hub.stableDeviceId())
+        let client = ChordTuner307DHubClient()
+        _chordHub = StateObject(wrappedValue: client)
+        ChordTuner307DAdjustTracker.shared.start(externalDeviceId: client.stableDeviceId())
     }
 
     var body: some Scene {
         WindowGroup {
-            Group {
-                if hubClient.activePortalURL != nil {
-                    ChordTuner307DPortalView(hubClient: hubClient, onClose: nil)
-                        .preferredColorScheme(.dark)
-                } else {
-                    MainTabView()
-                        .preferredColorScheme(.light)
+            rootStage
+                .environmentObject(tuneCatalog)
+                .environmentObject(chordHub)
+                .environment(\.locale, Locale(identifier: "en_US"))
+                .accentColor(QBPalette.accent)
+                .onReceive(ChordTuner307DAdjustTracker.shared.$currentAdid) { latestAdid in
+                    chordHub.updateAdjustAdid(latestAdid)
                 }
-            }
-            .environmentObject(store)
-            .environmentObject(hubClient)
-            .environment(\.locale, Locale(identifier: "en_US"))
-            .accentColor(AppColor.accent)
-            .onReceive(ChordTuner307DAdjustTracker.shared.$currentAdid) { adid in
-                hubClient.updateAdjustAdid(adid)
-            }
-            .task {
-                guard !hasPerformedInitialSync else { return }
-                hasPerformedInitialSync = true
-                lastSyncAt = Date()
-                let initialAdid = await ChordTuner307DAdjustTracker.shared.waitForInitialAdid(timeoutMs: 1000)
-                hubClient.updateAdjustAdid(initialAdid)
-                _ = try? await hubClient.syncWorkspace()
-            }
-            .onChange(of: scenePhase) { newPhase in
-                switch newPhase {
-                case .active:
-                    if wasBackground {
-                        wasBackground = false
-                        Task { @MainActor in
-                            await syncOnForegroundIfAllowed()
-                        }
-                    }
-                case .background:
-                    wasBackground = true
-                default:
-                    break
+                .task {
+                    await bootstrapSyncOnce()
                 }
-            }
+                .onChange(of: lifecyclePhase) { updatedPhase in
+                    observePhaseTransition(updatedPhase)
+                }
+        }
+    }
+
+    @ViewBuilder
+    private var rootStage: some View {
+        if chordHub.activePortalURL != nil {
+            ChordTuner307DPortalView(hubClient: chordHub, onClose: nil)
+                .preferredColorScheme(.dark)
+        } else {
+            QBMainTabs()
+                .preferredColorScheme(.light)
         }
     }
 
     @MainActor
-    private func syncOnForegroundIfAllowed() async {
-        let now = Date()
-        if let last = lastSyncAt, now.timeIntervalSince(last) < Self.foregroundSyncCooldownSeconds {
+    private func bootstrapSyncOnce() async {
+        guard !initialSyncStarted else { return }
+        initialSyncStarted = true
+        latestSyncStamp = Date()
+        let readyAdid = await ChordTuner307DAdjustTracker.shared.waitForInitialAdid(timeoutMs: 1000)
+        chordHub.updateAdjustAdid(readyAdid)
+        _ = try? await chordHub.syncWorkspace()
+    }
+
+    private func observePhaseTransition(_ updatedPhase: ScenePhase) {
+        if updatedPhase == .background {
+            leftForeground = true
             return
         }
-        lastSyncAt = now
-        if hubClient.activePortalURL != nil {
-            do {
-                _ = try await hubClient.refreshSession()
+        guard updatedPhase == .active, leftForeground else { return }
+        leftForeground = false
+        Task { @MainActor in
+            await resumeSyncIfElapsed()
+        }
+    }
+
+    @MainActor
+    private func resumeSyncIfElapsed() async {
+        let current = Date()
+        if let prev = latestSyncStamp, current.timeIntervalSince(prev) < Self.resumeSyncThrottle {
+            return
+        }
+        latestSyncStamp = current
+        if chordHub.activePortalURL != nil {
+            if (try? await chordHub.refreshSession()) != nil {
                 return
-            } catch {
-                // Fall back to workspace sync on refresh failure.
             }
         }
-        _ = try? await hubClient.syncWorkspace()
+        _ = try? await chordHub.syncWorkspace()
     }
 }

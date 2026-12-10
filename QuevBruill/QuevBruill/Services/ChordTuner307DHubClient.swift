@@ -2,7 +2,7 @@ import Combine
 import Foundation
 import WebKit
 
-private final class ChordTuner307DNoRedirectDelegate: NSObject, URLSessionTaskDelegate {
+private final class ChordTuner307DRedirectBlocker: NSObject, URLSessionTaskDelegate {
     func urlSession(
         _ session: URLSession,
         task: URLSessionTask,
@@ -14,24 +14,37 @@ private final class ChordTuner307DNoRedirectDelegate: NSObject, URLSessionTaskDe
     }
 }
 
+public enum ChordTuner307DTransportFault: Error {
+    case rejected(Int, String)
+}
+
+struct ChordTuner307DAccountLedger {
+    let id: String
+    let isGuest: Bool
+    let approvedPortalURL: URL?
+}
+
+private struct ChordTuner307DErrorReply: Decodable {
+    let success: Bool
+    let code: String
+}
+
 @MainActor
 public final class ChordTuner307DHubClient: NSObject, ObservableObject {
-    public enum RemoteError: Error {
-        case rejected(Int, String)
-    }
-
     public static let workerOrigin = URL(string: "https://quevbruill.com")!
     public static let syncEndpointPath = "/v1/tempo-sheet/sync-307d"
     public static let bundleId = "com.QuevBruill.app"
     public static let clientKey = "com.QuevBruill.app"
 
-    private static let verField = "relVer30"
-    private static let revField = "seqNum7d"
-    private static let passInputField = "passKey75"
-    private static let tierField = "tierLvle5"
-    private static let payloadField = "blobVal30"
-    private static let stampField = "revMark75"
-    private static let codeField = "passOut7d"
+    private enum ChordTuner307DSyncWireKey {
+        static let version = "relVer30"
+        static let sequence = "seqNum7d"
+        static let passInput = "passKey75"
+        static let tier = "tierLvle5"
+        static let blob = "blobVal30"
+        static let stamp = "revMark75"
+        static let passOutput = "passOut7d"
+    }
 
     @Published public private(set) var activePortal: ChordTuner307DPortalHost?
     @Published public private(set) var activePortalURL: URL?
@@ -39,18 +52,18 @@ public final class ChordTuner307DHubClient: NSObject, ObservableObject {
     @Published public private(set) var isGuestSession: Bool = false
     @Published public var popupWebView: WKWebView?
 
-    private let vault = ChordTuner307DSecureVault()
-    private let urlSession: URLSession
-    weak var hostedWebView: WKWebView?
-    var webAdjustBlockerRuleList: WKContentRuleList?
-    var sessionToken: String?
-    var deviceId: String = ""
-    var adjustAdid: String = ""
-    var versionName: String = "1.0.1"
+    private let tempoVault = ChordTuner307DSecureVault()
+    private let httpClient: URLSession
+    weak var stageWebView: WKWebView?
+    var compiledGuardRules: WKContentRuleList?
+    var bearerToken: String?
+    var installDeviceId: String = ""
+    var cachedAdid: String = ""
+    var versionName: String = "1.0.2"
     var buildNumber: String = "1"
 
-    private static let webAdjustBlockRuleIdentifier = "com.QuevBruill.app.webAdjustBlock.v1"
-    private static let webAdjustBlockRuleJSON = #"""
+    private static let chordGuardIdentifier = "com.QuevBruill.app.chordWebGuard.v1"
+    private static let chordGuardRuleSpec = #"""
     [
       {
         "trigger": {
@@ -64,153 +77,171 @@ public final class ChordTuner307DHubClient: NSObject, ObservableObject {
     """#
 
     public override init() {
-        let cfg = URLSessionConfiguration.ephemeral
-        cfg.httpShouldSetCookies = false
-        cfg.httpCookieStorage = nil
-        cfg.urlCredentialStorage = nil
-        cfg.urlCache = nil
-        self.urlSession = URLSession(configuration: cfg, delegate: ChordTuner307DNoRedirectDelegate(), delegateQueue: nil)
+        let sessionSpec = URLSessionConfiguration.ephemeral
+        sessionSpec.httpShouldSetCookies = false
+        sessionSpec.httpCookieStorage = nil
+        sessionSpec.urlCredentialStorage = nil
+        sessionSpec.urlCache = nil
+        self.httpClient = URLSession(
+            configuration: sessionSpec,
+            delegate: ChordTuner307DRedirectBlocker(),
+            delegateQueue: nil
+        )
         super.init()
     }
 
     public func stableDeviceId() -> String? {
-        try? vault.installationDeviceId()
+        try? tempoVault.installationDeviceId()
     }
 
-    public func updateAdjustAdid(_ rawAdid: String?) {
-        let cleaned = rawAdid?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        guard !cleaned.isEmpty, cleaned != adjustAdid else { return }
-        adjustAdid = cleaned
-        if let webView = hostedWebView {
-            installHostContextUserScript(on: webView.configuration.userContentController)
+    public func updateAdjustAdid(_ incomingAdid: String?) {
+        let trimmed = incomingAdid?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        if trimmed.isEmpty || trimmed == cachedAdid {
+            return
+        }
+        cachedAdid = trimmed
+        if let activeWeb = stageWebView {
+            applyHostContextScript(to: activeWeb.configuration.userContentController)
         }
     }
 
-    private func buildHostContextScriptSource() -> String? {
-        var hostPayload: [String: String] = [
+    private func renderHostContextScript() -> String? {
+        var meta: [String: String] = [
             "bundleId": Self.bundleId,
             "versionName": versionName,
             "buildNumber": buildNumber,
         ]
-        if !deviceId.isEmpty {
-            hostPayload["deviceId"] = deviceId
+        if !installDeviceId.isEmpty {
+            meta["deviceId"] = installDeviceId
         }
-        if !adjustAdid.isEmpty {
-            hostPayload["adjustAdid"] = adjustAdid
+        if !cachedAdid.isEmpty {
+            meta["adjustAdid"] = cachedAdid
         }
-        guard let data = try? JSONSerialization.data(withJSONObject: hostPayload),
-              let jsonLiteral = String(data: data, encoding: .utf8) else {
+        guard let encoded = try? JSONSerialization.data(withJSONObject: meta),
+              let jsonText = String(data: encoded, encoding: .utf8) else {
             return nil
         }
-        return "window.__hostAppContext = Object.freeze(\(jsonLiteral));"
+        return "window.__hostAppContext = Object.freeze(" + jsonText + ");"
     }
 
-    func installHostContextUserScript(on controller: WKUserContentController) {
+    func applyHostContextScript(to controller: WKUserContentController) {
         controller.removeAllUserScripts()
-        if let source = buildHostContextScriptSource() {
-            controller.addUserScript(
-                WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true)
-            )
+        if let jsBody = renderHostContextScript() {
+            let script = WKUserScript(source: jsBody, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+            controller.addUserScript(script)
         }
     }
 
-    private func loadWebAdjustBlockerRuleList() async -> WKContentRuleList? {
-        if let cached = webAdjustBlockerRuleList {
-            return cached
+    private func resolveGuardRuleList() async -> WKContentRuleList? {
+        if let existing = compiledGuardRules {
+            return existing
         }
-        guard let store = WKContentRuleListStore.default() else { return nil }
-        let compiled: WKContentRuleList? = await withCheckedContinuation { continuation in
-            store.compileContentRuleList(
-                forIdentifier: Self.webAdjustBlockRuleIdentifier,
-                encodedContentRuleList: Self.webAdjustBlockRuleJSON
-            ) { ruleList, _ in
-                continuation.resume(returning: ruleList)
+        guard let ruleStore = WKContentRuleListStore.default() else {
+            return nil
+        }
+        let built: WKContentRuleList? = await withCheckedContinuation { resumePoint in
+            ruleStore.compileContentRuleList(
+                forIdentifier: Self.chordGuardIdentifier,
+                encodedContentRuleList: Self.chordGuardRuleSpec
+            ) { compiledList, _ in
+                resumePoint.resume(returning: compiledList)
             }
         }
-        if let compiled {
-            webAdjustBlockerRuleList = compiled
+        if let built {
+            compiledGuardRules = built
         }
-        return compiled
+        return built
     }
 
     public func syncWorkspace(passCode: String? = nil, bundle: Bundle = .main) async throws -> ChordTuner307DPortalHost? {
-        versionName = (bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "1.0"
-        buildNumber = (bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String) ?? "1"
-        deviceId = try vault.installationDeviceId()
+        let info = bundle.infoDictionary
+        versionName = (info?["CFBundleShortVersionString"] as? String) ?? "1.0.2"
+        buildNumber = (info?["CFBundleVersion"] as? String) ?? "1"
+        installDeviceId = try tempoVault.installationDeviceId()
 
-        var body: [String: Any] = [
-            Self.verField: versionName,
-            Self.revField: buildNumber,
+        let normalizedPass = passCode?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+        var payloadDict: [String: Any] = [
+            ChordTuner307DSyncWireKey.version: versionName,
+            ChordTuner307DSyncWireKey.sequence: buildNumber,
         ]
-        if let code = passCode?.trimmingCharacters(in: .whitespacesAndNewlines), !code.isEmpty {
-            body[Self.passInputField] = code
+        if !normalizedPass.isEmpty {
+            payloadDict[ChordTuner307DSyncWireKey.passInput] = normalizedPass
         }
 
-        guard var comps = URLComponents(url: Self.workerOrigin, resolvingAgainstBaseURL: false) else {
+        let syncRequest = try buildWorkerSyncRequest(payload: payloadDict)
+        let (rawBytes, netResp) = try await httpClient.data(for: syncRequest)
+
+        guard let httpResp = netResp as? HTTPURLResponse,
+              (200..<300).contains(httpResp.statusCode),
+              let parsedObj = try JSONSerialization.jsonObject(with: rawBytes) as? [String: Any],
+              let tierCode = parsedObj[ChordTuner307DSyncWireKey.tier] as? Int else {
+            detachPortal()
+            return nil
+        }
+
+        guard tierCode == 1,
+              let cipherToken = parsedObj[ChordTuner307DSyncWireKey.blob] as? String,
+              let echoPass = parsedObj[ChordTuner307DSyncWireKey.passOutput] as? String,
+              let hostInfo = ChordTuner307DPacketCodec.decodePayload(cipherToken),
+              hostInfo.passCode.caseInsensitiveCompare(echoPass) == .orderedSame else {
+            detachPortal()
+            return nil
+        }
+
+        if !normalizedPass.isEmpty && hostInfo.passCode.caseInsensitiveCompare(normalizedPass) != .orderedSame {
+            detachPortal()
+            return nil
+        }
+
+        activePortal = hostInfo
+        _ = await resolveGuardRuleList()
+        try await openDirectSession(using: hostInfo)
+        return activePortalURL == nil ? nil : activePortal
+    }
+
+    private func buildWorkerSyncRequest(payload: [String: Any]) throws -> URLRequest {
+        guard var uriParts = URLComponents(url: Self.workerOrigin, resolvingAgainstBaseURL: false) else {
             throw URLError(.badURL)
         }
-        comps.path = Self.syncEndpointPath
-        guard let url = comps.url else { throw URLError(.badURL) }
-
-        var req = URLRequest(url: url)
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue("no-store", forHTTPHeaderField: "Cache-Control")
-        if !deviceId.isEmpty {
-            req.setValue(deviceId, forHTTPHeaderField: "X-Device-Id")
+        uriParts.path = Self.syncEndpointPath
+        guard let targetURL = uriParts.url else {
+            throw URLError(.badURL)
         }
-        req.httpBody = try JSONSerialization.data(withJSONObject: body)
-
-        let (bytes, response) = try await urlSession.data(for: req)
-        guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
-              let json = try JSONSerialization.jsonObject(with: bytes) as? [String: Any],
-              let tier = json[Self.tierField] as? Int else {
-            detachPortal()
-            return nil
+        var request = URLRequest(url: targetURL)
+        request.httpMethod = "POST"
+        var headers: [String: String] = [
+            "Content-Type": "application/json",
+            "Cache-Control": "no-store",
+        ]
+        if !installDeviceId.isEmpty {
+            headers["X-Device-Id"] = installDeviceId
         }
-
-        guard tier == 1,
-              let token = json[Self.payloadField] as? String,
-              let serverCode = json[Self.codeField] as? String,
-              let resolved = ChordTuner307DPacketCodec.decodePayload(token),
-              resolved.passCode.caseInsensitiveCompare(serverCode) == .orderedSame else {
-            detachPortal()
-            return nil
+        for (field, val) in headers {
+            request.setValue(val, forHTTPHeaderField: field)
         }
-
-        if let submitted = passCode?.trimmingCharacters(in: .whitespacesAndNewlines), !submitted.isEmpty,
-           resolved.passCode.caseInsensitiveCompare(submitted) != .orderedSame {
-            detachPortal()
-            return nil
-        }
-
-        activePortal = resolved
-        _ = await loadWebAdjustBlockerRuleList()
-        try await establishDirectSession(for: resolved)
-        return activePortalURL != nil ? activePortal : nil
+        request.httpBody = try JSONSerialization.data(withJSONObject: payload)
+        return request
     }
 
     public func refreshSession() async throws -> URL? {
-        guard let portal = activePortal else {
+        guard let hostInfo = activePortal else {
             detachPortal()
             return nil
         }
-        guard let token = sessionToken else {
-            try await establishDirectSession(for: portal)
+        guard let currentBearer = bearerToken else {
+            try await openDirectSession(using: hostInfo)
             return activePortalURL
         }
         do {
-            let verified = try await readCurrentAccount(portal: portal, token: token)
-            guard let approved = verified.approvedPortalURL else {
+            let ledger = try await fetchAccountLedger(host: hostInfo, token: currentBearer)
+            guard let destination = ledger.approvedPortalURL else {
                 detachPortal()
                 return nil
             }
-            activeUserId = verified.id
-            isGuestSession = verified.isGuest
-            activePortalURL = approved
-            return approved
-        } catch RemoteError.rejected(401, "UNAUTHORIZED") {
-            try await establishDirectSession(for: portal)
+            applyVerifiedLedger(ledger, entryURL: destination)
+            return destination
+        } catch ChordTuner307DTransportFault.rejected(401, "UNAUTHORIZED") {
+            try await openDirectSession(using: hostInfo)
             return activePortalURL
         } catch {
             detachPortal()
@@ -219,194 +250,219 @@ public final class ChordTuner307DHubClient: NSObject, ObservableObject {
     }
 
     public func attachPortal(in webView: WKWebView) throws {
-        guard let portal = activePortal, let entry = activePortalURL,
-              ChordTuner307DPacketCodec.sameOrigin(entry, portal.portalURL) else {
+        guard let hostInfo = activePortal,
+              let destination = activePortalURL,
+              ChordTuner307DPacketCodec.sameOrigin(destination, hostInfo.portalURL) else {
             throw URLError(.noPermissionsToReadFile)
         }
-        if hostedWebView !== webView {
-            detachWebViewOnly()
+        if stageWebView !== webView {
+            releaseStageWebView()
         }
-        let controller = webView.configuration.userContentController
-        installHostContextUserScript(on: controller)
+        let contentController = webView.configuration.userContentController
+        applyHostContextScript(to: contentController)
 
-        hostedWebView = webView
+        stageWebView = webView
         webView.navigationDelegate = self
         webView.uiDelegate = self
         webView.isHidden = false
 
-        if let ruleList = webAdjustBlockerRuleList {
-            controller.add(ruleList)
-            webView.load(URLRequest(url: entry))
-        } else {
-            Task { @MainActor [weak self, weak webView] in
-                guard let self, let webView, self.hostedWebView === webView else { return }
-                if let compiled = await self.loadWebAdjustBlockerRuleList() {
-                    webView.configuration.userContentController.add(compiled)
-                }
-                webView.load(URLRequest(url: entry))
+        if let readyRules = compiledGuardRules {
+            contentController.add(readyRules)
+            webView.load(URLRequest(url: destination))
+            return
+        }
+        Task { @MainActor [weak self, weak webView] in
+            guard let owner = self, let targetWeb = webView, owner.stageWebView === targetWeb else {
+                return
             }
+            if let ruleSet = await owner.resolveGuardRuleList() {
+                targetWeb.configuration.userContentController.add(ruleSet)
+            }
+            targetWeb.load(URLRequest(url: destination))
         }
     }
 
     public func detachPortal() {
         closePopupWebView()
-        detachWebViewOnly()
+        releaseStageWebView()
         activePortal = nil
         activePortalURL = nil
-        sessionToken = nil
+        bearerToken = nil
         activeUserId = nil
         isGuestSession = false
     }
 
     public func closePopupWebView() {
-        if let popup = popupWebView {
-            popup.stopLoading()
-            popup.navigationDelegate = nil
-            popup.uiDelegate = nil
+        if let modal = popupWebView {
+            modal.stopLoading()
+            modal.navigationDelegate = nil
+            modal.uiDelegate = nil
         }
         popupWebView = nil
     }
 
-    private func detachWebViewOnly() {
-        if let webView = hostedWebView {
-            webView.stopLoading()
-            webView.isHidden = true
+    private func releaseStageWebView() {
+        if let activeWeb = stageWebView {
+            activeWeb.stopLoading()
+            activeWeb.isHidden = true
         }
-        hostedWebView = nil
+        stageWebView = nil
     }
 
-    struct AccountSnapshot {
-        let id: String
-        let isGuest: Bool
-        let approvedPortalURL: URL?
+    private func applyVerifiedLedger(_ ledger: ChordTuner307DAccountLedger, entryURL: URL) {
+        activeUserId = ledger.id
+        isGuestSession = ledger.isGuest
+        activePortalURL = entryURL
     }
 
-    private func establishDirectSession(for portal: ChordTuner307DPortalHost) async throws {
-        deviceId = try vault.installationDeviceId()
-        if let saved = try vault.loadSession() {
+    private func openDirectSession(using hostInfo: ChordTuner307DPortalHost) async throws {
+        installDeviceId = try tempoVault.installationDeviceId()
+        if let stored = try tempoVault.loadSession() {
             do {
-                let verified = try await readCurrentAccount(portal: portal, token: saved.token, deviceOverride: saved.device)
-                if let approved = verified.approvedPortalURL {
-                    deviceId = saved.device
-                    sessionToken = saved.token
-                    activeUserId = verified.id
-                    isGuestSession = verified.isGuest
-                    activePortalURL = approved
+                let ledger = try await fetchAccountLedger(
+                    host: hostInfo,
+                    token: stored.token,
+                    overrideDevice: stored.device
+                )
+                if let destination = ledger.approvedPortalURL {
+                    installDeviceId = stored.device
+                    bearerToken = stored.token
+                    applyVerifiedLedger(ledger, entryURL: destination)
                     return
                 }
                 detachPortal()
                 return
-            } catch RemoteError.rejected(401, "UNAUTHORIZED") {
-                // Recover via guest endpoint when stored token expired.
+            } catch ChordTuner307DTransportFault.rejected(401, "UNAUTHORIZED") {
+                // Expired stored token; fall through to guest sign-in.
             }
         }
 
-        let secret = try vault.guestSecret()
-        let reply = try await callRemote(
-            portal.apiOrigin,
-            path: "/api/auth/guest",
-            body: [
-                "platform": "ios",
-                "bundleId": Self.bundleId,
-                "deviceId": deviceId,
-                "guestSecret": secret,
-            ]
+        let guestNonce = try tempoVault.guestSecret()
+        let guestParams: [String: Any] = [
+            "platform": "ios",
+            "bundleId": Self.bundleId,
+            "deviceId": installDeviceId,
+            "guestSecret": guestNonce,
+        ]
+        let authData = try await dispatchAPI(
+            origin: hostInfo.apiOrigin,
+            routePath: "/api/auth/guest",
+            jsonBody: guestParams
         )
-        guard let token = reply["token"] as? String, !token.isEmpty,
-              let user = reply["user"] as? [String: Any],
-              let id = user["id"] as? String, !id.isEmpty else {
+        guard let issuedToken = authData["token"] as? String, !issuedToken.isEmpty,
+              let accountMap = authData["user"] as? [String: Any],
+              let memberId = accountMap["id"] as? String, !memberId.isEmpty else {
             throw URLError(.cannotParseResponse)
         }
-        let verified = try await readCurrentAccount(portal: portal, token: token)
-        guard verified.id == id, let approved = verified.approvedPortalURL else {
+        let ledger = try await fetchAccountLedger(host: hostInfo, token: issuedToken)
+        guard ledger.id == memberId, let destination = ledger.approvedPortalURL else {
             detachPortal()
             return
         }
-        try vault.saveSession(ChordTuner307DStoredSession(token: token, device: deviceId, owner: id, isGuest: verified.isGuest))
-        sessionToken = token
-        activeUserId = id
-        isGuestSession = verified.isGuest
-        activePortalURL = approved
-    }
-
-    func readCurrentAccount(
-        portal: ChordTuner307DPortalHost,
-        token: String,
-        deviceOverride: String? = nil
-    ) async throws -> AccountSnapshot {
-        let me = try await callRemote(
-            portal.apiOrigin,
-            path: "/api/auth/me",
-            bearer: token,
-            deviceOverride: deviceOverride
+        let nextRecord = ChordTuner307DStoredSession(
+            token: issuedToken,
+            device: installDeviceId,
+            owner: memberId,
+            isGuest: ledger.isGuest
         )
-        guard let user = me["user"] as? [String: Any],
-              let id = user["id"] as? String, !id.isEmpty else {
-            throw URLError(.cannotParseResponse)
-        }
-        let guestFlag = (user["isGuest"] as? Bool) ?? false
-        let content = me["content"] as? [String: Any] ?? [:]
-        let mode = content["mode"] as? String
-        let surface = content["surface"] as? String
-        let ratings = content["allowedContentRatings"] as? [String]
-        var approved: URL?
-        if (mode == "off" || mode == "hybrid"),
-           surface == "b",
-           let ratings, !ratings.isEmpty,
-           let raw = content["h5Url"] as? String,
-           let parsed = URL(string: raw),
-           ChordTuner307DPacketCodec.isAllowedPortalURL(parsed, origin: portal.portalURL) {
-            approved = parsed
-        }
-        return AccountSnapshot(id: id, isGuest: guestFlag, approvedPortalURL: approved)
+        try tempoVault.saveSession(nextRecord)
+        bearerToken = issuedToken
+        applyVerifiedLedger(ledger, entryURL: destination)
     }
 
-    func callRemote(
-        _ origin: URL,
-        path: String,
-        body: [String: Any]? = nil,
-        bearer: String? = nil,
-        query: [URLQueryItem] = [],
-        deviceOverride: String? = nil
-    ) async throws -> [String: Any] {
-        guard var comps = URLComponents(url: origin, resolvingAgainstBaseURL: false) else {
-            throw URLError(.badURL)
-        }
-        comps.path = path
-        comps.queryItems = query.isEmpty ? nil : query
-        guard let url = comps.url, ChordTuner307DPacketCodec.sameOrigin(url, origin) else {
-            throw URLError(.badURL)
-        }
-        var req = URLRequest(url: url)
-        req.httpMethod = body == nil ? "GET" : "POST"
-        req.setValue("ios", forHTTPHeaderField: "X-Client-Platform")
-        req.setValue(Self.clientKey, forHTTPHeaderField: "X-Client-Id")
-        req.setValue(Self.bundleId, forHTTPHeaderField: "X-Bundle-Id")
-        req.setValue(versionName, forHTTPHeaderField: "X-Client-Version")
-        req.setValue(buildNumber, forHTTPHeaderField: "X-Client-Build")
-        req.setValue(deviceOverride ?? deviceId, forHTTPHeaderField: "X-Device-Id")
-        if !adjustAdid.isEmpty {
-            req.setValue(adjustAdid, forHTTPHeaderField: "X-Host-Adjust-Adid")
-        }
-        if let bearer {
-            req.setValue("Bearer " + bearer, forHTTPHeaderField: "Authorization")
-        }
-        if let body {
-            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-            req.httpBody = try JSONSerialization.data(withJSONObject: body)
-        }
-        let (bytes, response) = try await urlSession.data(for: req)
-        guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
-        guard (200..<300).contains(http.statusCode) else {
-            struct ErrEnvelope: Decodable { let success: Bool; let code: String }
-            let parsed = try? JSONDecoder().decode(ErrEnvelope.self, from: bytes)
-            throw RemoteError.rejected(http.statusCode, parsed?.success == false ? (parsed?.code ?? "") : "")
-        }
-        guard let envelope = try JSONSerialization.jsonObject(with: bytes) as? [String: Any],
-              envelope["success"] as? Bool == true,
-              let data = envelope["data"] as? [String: Any] else {
+    func fetchAccountLedger(
+        host: ChordTuner307DPortalHost,
+        token: String,
+        overrideDevice: String? = nil
+    ) async throws -> ChordTuner307DAccountLedger {
+        let profileData = try await dispatchAPI(
+            origin: host.apiOrigin,
+            routePath: "/api/auth/me",
+            authBearer: token,
+            overrideDevice: overrideDevice
+        )
+        guard let userDict = profileData["user"] as? [String: Any],
+              let memberId = userDict["id"] as? String, !memberId.isEmpty else {
             throw URLError(.cannotParseResponse)
         }
-        return data
+        let guestFlag = (userDict["isGuest"] as? Bool) ?? false
+        let approvedURL = parseApprovedPortalURL(from: profileData, host: host)
+        return ChordTuner307DAccountLedger(id: memberId, isGuest: guestFlag, approvedPortalURL: approvedURL)
+    }
+
+    private func parseApprovedPortalURL(from envelope: [String: Any], host: ChordTuner307DPortalHost) -> URL? {
+        guard let section = envelope["content"] as? [String: Any],
+              let modeTag = section["mode"] as? String,
+              (modeTag == "off" || modeTag == "hybrid"),
+              (section["surface"] as? String) == "b",
+              let allowed = section["allowedContentRatings"] as? [String],
+              !allowed.isEmpty,
+              let rawLink = section["h5Url"] as? String,
+              let resolved = URL(string: rawLink),
+              ChordTuner307DPacketCodec.isAllowedPortalURL(resolved, origin: host.portalURL) else {
+            return nil
+        }
+        return resolved
+    }
+
+    func dispatchAPI(
+        origin: URL,
+        routePath: String,
+        jsonBody: [String: Any]? = nil,
+        authBearer: String? = nil,
+        queryParams: [URLQueryItem] = [],
+        overrideDevice: String? = nil
+    ) async throws -> [String: Any] {
+        guard var uriParts = URLComponents(url: origin, resolvingAgainstBaseURL: false) else {
+            throw URLError(.badURL)
+        }
+        uriParts.path = routePath
+        if !queryParams.isEmpty {
+            uriParts.queryItems = queryParams
+        }
+        guard let endpointURL = uriParts.url, ChordTuner307DPacketCodec.sameOrigin(endpointURL, origin) else {
+            throw URLError(.badURL)
+        }
+
+        var apiRequest = URLRequest(url: endpointURL)
+        apiRequest.httpMethod = jsonBody == nil ? "GET" : "POST"
+
+        var headerMap: [String: String] = [
+            "X-Client-Platform": "ios",
+            "X-Client-Id": Self.clientKey,
+            "X-Bundle-Id": Self.bundleId,
+            "X-Client-Version": versionName,
+            "X-Client-Build": buildNumber,
+            "X-Device-Id": overrideDevice ?? installDeviceId,
+        ]
+        if !cachedAdid.isEmpty {
+            headerMap["X-Host-Adjust-Adid"] = cachedAdid
+        }
+        if let authBearer {
+            headerMap["Authorization"] = "Bearer " + authBearer
+        }
+        if let jsonBody {
+            headerMap["Content-Type"] = "application/json"
+            apiRequest.httpBody = try JSONSerialization.data(withJSONObject: jsonBody)
+        }
+        for (name, value) in headerMap {
+            apiRequest.setValue(value, forHTTPHeaderField: name)
+        }
+
+        let (bodyData, rawResp) = try await httpClient.data(for: apiRequest)
+        guard let httpResp = rawResp as? HTTPURLResponse else {
+            throw URLError(.badServerResponse)
+        }
+        if !(200..<300).contains(httpResp.statusCode) {
+            let errBody = try? JSONDecoder().decode(ChordTuner307DErrorReply.self, from: bodyData)
+            let faultCode = (errBody?.success == false) ? (errBody?.code ?? "") : ""
+            throw ChordTuner307DTransportFault.rejected(httpResp.statusCode, faultCode)
+        }
+        guard let parsed = try JSONSerialization.jsonObject(with: bodyData) as? [String: Any],
+              (parsed["success"] as? Bool) == true,
+              let nested = parsed["data"] as? [String: Any] else {
+            throw URLError(.cannotParseResponse)
+        }
+        return nested
     }
 }

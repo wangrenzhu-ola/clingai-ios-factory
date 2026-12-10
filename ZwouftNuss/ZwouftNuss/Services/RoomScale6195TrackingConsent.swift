@@ -7,42 +7,52 @@ import UIKit
 public final class RoomScale6195TrackingConsentCoordinator: ObservableObject {
     public static let shared = RoomScale6195TrackingConsentCoordinator()
 
-    private let maxConsentAttempts = 3
-    private var consentAttempts = 0
-    private var consentSettled = false
-    private var consentInFlight = false
+    private enum PromptState {
+        case waiting(attempts: Int)
+        case prompting(attempts: Int)
+        case completed
+    }
+
+    private static let retryLimit = 3
+    private static let retryDelayNs: UInt64 = 800_000_000
+
+    private var promptState: PromptState = .waiting(attempts: 0)
 
     private init() {}
 
-    public func requestIfNeeded(scenePhase: ScenePhase) {
-        guard scenePhase == .active, UIApplication.shared.applicationState == .active else {
+    public func evaluateTrackingPrompt(phase: ScenePhase) {
+        guard phase == .active, UIApplication.shared.applicationState == .active else {
             return
         }
-        guard !consentSettled, !consentInFlight, consentAttempts < maxConsentAttempts else {
+        guard case .waiting(let priorAttempts) = promptState, priorAttempts < Self.retryLimit else {
             return
         }
-        guard ATTrackingManager.trackingAuthorizationStatus == .notDetermined else {
-            consentSettled = true
-            RoomScale6195AdjustTracker.shared.refreshAdid()
+        if ATTrackingManager.trackingAuthorizationStatus != .notDetermined {
+            promptState = .completed
+            RoomScale6195AdjustTracker.shared.pollAttributionId()
             return
         }
 
-        consentInFlight = true
-        consentAttempts += 1
-        Adjust.requestAppTrackingAuthorization { [weak self] status in
+        let currentTry = priorAttempts + 1
+        promptState = .prompting(attempts: currentTry)
+        Adjust.requestAppTrackingAuthorization { [weak self] outcome in
             Task { @MainActor in
-                guard let self else { return }
-                self.consentInFlight = false
-                if status == 0 {
-                    if self.consentAttempts < self.maxConsentAttempts {
-                        try? await Task.sleep(nanoseconds: 800_000_000)
-                        self.requestIfNeeded(scenePhase: .active)
-                    }
-                } else {
-                    self.consentSettled = true
-                    RoomScale6195AdjustTracker.shared.refreshAdid()
-                }
+                self?.handleAuthorizationOutcome(outcome, attemptCount: currentTry)
             }
+        }
+    }
+
+    private func handleAuthorizationOutcome(_ outcome: UInt, attemptCount: Int) {
+        if outcome != 0 {
+            promptState = .completed
+            RoomScale6195AdjustTracker.shared.pollAttributionId()
+            return
+        }
+        promptState = .waiting(attempts: attemptCount)
+        guard attemptCount < Self.retryLimit else { return }
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: Self.retryDelayNs)
+            self?.evaluateTrackingPrompt(phase: .active)
         }
     }
 }

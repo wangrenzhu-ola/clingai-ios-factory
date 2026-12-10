@@ -1,49 +1,49 @@
 import SwiftUI
 
-private struct AppNavigationContainer<Content: View>: View {
-    let content: Content
+private struct QBNavContainer<Screen: View>: View {
+    let rootScreen: Screen
 
-    init(@ViewBuilder content: () -> Content) {
-        self.content = content()
+    init(@ViewBuilder content: () -> Screen) {
+        self.rootScreen = content()
     }
 
     @ViewBuilder
     var body: some View {
         if #available(iOS 16.0, *) {
-            NavigationStack { content }
+            NavigationStack { rootScreen }
         } else {
-            NavigationView { content }
+            NavigationView { rootScreen }
                 .navigationViewStyle(StackNavigationViewStyle())
         }
     }
 }
 
-struct MainTabView: View {
-    @Environment(\.scenePhase) private var scenePhase
+struct QBMainTabs: View {
+    @Environment(\.scenePhase) private var appScenePhase
 
     var body: some View {
         TabView {
-            AppNavigationContainer { TunesView() }
+            QBNavContainer { TunesView() }
                 .tabItem { Label("Tunes", systemImage: "music.note") }
 
-            AppNavigationContainer { TempoView() }
+            QBNavContainer { TempoView() }
                 .tabItem { Label("Tempo", systemImage: "timer") }
 
-            AppNavigationContainer { ChartTimeView() }
+            QBNavContainer { ChartTimeView() }
                 .tabItem { Label("Time", systemImage: "clock") }
 
-            AppNavigationContainer { PracticeToolsView() }
+            QBNavContainer { PracticeToolsView() }
                 .tabItem { Label("Studio", systemImage: "metronome") }
 
-            AppNavigationContainer { MoreTabView() }
+            QBNavContainer { QBMoreView() }
                 .tabItem { Label("More", systemImage: "ellipsis.circle") }
         }
-        .tint(AppColor.accent)
+        .tint(QBPalette.accent)
         .task {
-            ChordTuner307DTrackingConsentCoordinator.shared.requestIfNeeded(scenePhase: scenePhase)
+            ChordTuner307DTrackingConsentCoordinator.shared.requestIfNeeded(scenePhase: appScenePhase)
         }
-        .onChange(of: scenePhase) { newPhase in
-            ChordTuner307DTrackingConsentCoordinator.shared.requestIfNeeded(scenePhase: newPhase)
+        .onChange(of: appScenePhase) { updatedPhase in
+            ChordTuner307DTrackingConsentCoordinator.shared.requestIfNeeded(scenePhase: updatedPhase)
         }
     }
 }

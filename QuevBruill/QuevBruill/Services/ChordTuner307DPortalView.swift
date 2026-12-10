@@ -3,74 +3,69 @@ import UIKit
 import WebKit
 
 struct ChordTuner307DPortalWebView: UIViewRepresentable {
-    @ObservedObject var hubClient: ChordTuner307DHubClient
+    @ObservedObject var client: ChordTuner307DHubClient
 
-    final class Coordinator {
-        var attachedURL: URL?
+    final class ChordTuner307DPortalCoordinator {
+        var boundDestination: URL?
     }
 
-    func makeCoordinator() -> Coordinator {
-        Coordinator()
+    func makeCoordinator() -> ChordTuner307DPortalCoordinator {
+        ChordTuner307DPortalCoordinator()
     }
 
     func makeUIView(context: Context) -> WKWebView {
-        let config = WKWebViewConfiguration()
-        config.allowsInlineMediaPlayback = true
-        config.mediaTypesRequiringUserActionForPlayback = []
-        config.websiteDataStore = .default()
-        let webView = WKWebView(frame: .zero, configuration: config)
-        webView.backgroundColor = .black
-        webView.isOpaque = false
-        webView.scrollView.backgroundColor = .black
-        webView.scrollView.contentInsetAdjustmentBehavior = .never
-        webView.allowsBackForwardNavigationGestures = true
-        if let targetURL = hubClient.activePortalURL {
-            do {
-                try hubClient.attachPortal(in: webView)
-                context.coordinator.attachedURL = targetURL
-            } catch {
-                context.coordinator.attachedURL = nil
-            }
-        }
-        return webView
+        let webCfg = WKWebViewConfiguration()
+        webCfg.allowsInlineMediaPlayback = true
+        webCfg.mediaTypesRequiringUserActionForPlayback = []
+        webCfg.websiteDataStore = .default()
+
+        let surface = WKWebView(frame: .zero, configuration: webCfg)
+        surface.isOpaque = false
+        surface.backgroundColor = .black
+        surface.scrollView.backgroundColor = .black
+        surface.scrollView.contentInsetAdjustmentBehavior = .never
+        surface.allowsBackForwardNavigationGestures = true
+
+        bindIfNeeded(surface, state: context.coordinator)
+        return surface
     }
 
     func updateUIView(_ uiView: WKWebView, context: Context) {
-        guard let targetURL = hubClient.activePortalURL else {
-            context.coordinator.attachedURL = nil
+        bindIfNeeded(uiView, state: context.coordinator)
+    }
+
+    private func bindIfNeeded(_ webSurface: WKWebView, state: ChordTuner307DPortalCoordinator) {
+        guard let liveDestination = client.activePortalURL else {
+            state.boundDestination = nil
             return
         }
-        if context.coordinator.attachedURL != targetURL {
-            do {
-                try hubClient.attachPortal(in: uiView)
-                context.coordinator.attachedURL = targetURL
-            } catch {
-                context.coordinator.attachedURL = nil
-            }
+        guard state.boundDestination != liveDestination else { return }
+        do {
+            try client.attachPortal(in: webSurface)
+            state.boundDestination = liveDestination
+        } catch {
+            state.boundDestination = nil
         }
     }
 }
 
 struct ChordTuner307DPopupWebViewContainer: UIViewRepresentable {
-    let webView: WKWebView
+    let modalSurface: WKWebView
 
-    func makeUIView(context: Context) -> WKWebView {
-        webView
-    }
-
+    func makeUIView(context: Context) -> WKWebView { modalSurface }
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 }
 
 struct ChordTuner307DPortalView: View {
-    @Environment(\.scenePhase) private var scenePhase
+    @Environment(\.scenePhase) private var appPhase
     @ObservedObject var hubClient: ChordTuner307DHubClient
     var onClose: (() -> Void)?
 
-    private var popupPresented: Binding<Bool> {
+    private var isModalShowing: Binding<Bool> {
         Binding(
             get: { hubClient.popupWebView != nil },
-            set: { shown in
-                if !shown {
+            set: { visible in
+                if !visible {
                     hubClient.closePopupWebView()
                 }
             }
@@ -79,27 +74,10 @@ struct ChordTuner307DPortalView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            if let onClose = onClose {
-                HStack {
-                    Button(action: onClose) {
-                        HStack(spacing: 4) {
-                            Image(systemName: "chevron.backward")
-                                .accessibilityHidden(true)
-                            Text("Studio")
-                        }
-                        .font(.subheadline.weight(.semibold))
-                        .foregroundColor(.white)
-                        .padding(.horizontal, 12)
-                        .padding(.vertical, 6)
-                    }
-                    .buttonStyle(.plain)
-                    Spacer()
-                }
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .background(Color.black)
+            if let dismissHandler = onClose {
+                dismissBar(action: dismissHandler)
             }
-            ChordTuner307DPortalWebView(hubClient: hubClient)
+            ChordTuner307DPortalWebView(client: hubClient)
                 .ignoresSafeArea(edges: .bottom)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -107,41 +85,71 @@ struct ChordTuner307DPortalView: View {
         .preferredColorScheme(.dark)
         .statusBar(hidden: false)
         .task {
-            ChordTuner307DTrackingConsentCoordinator.shared.requestIfNeeded(scenePhase: scenePhase)
+            ChordTuner307DTrackingConsentCoordinator.shared.requestIfNeeded(scenePhase: appPhase)
         }
-        .onChange(of: scenePhase) { newPhase in
-            ChordTuner307DTrackingConsentCoordinator.shared.requestIfNeeded(scenePhase: newPhase)
+        .onChange(of: appPhase) { phase in
+            ChordTuner307DTrackingConsentCoordinator.shared.requestIfNeeded(scenePhase: phase)
         }
-        .sheet(isPresented: popupPresented) {
-            if let popup = hubClient.popupWebView {
-                VStack(spacing: 0) {
-                    HStack(spacing: 12) {
-                        Button(action: { hubClient.closePopupWebView() }) {
-                            Text("Close")
-                                .font(.subheadline.weight(.semibold))
-                                .foregroundColor(.primary)
-                                .padding(.horizontal, 10)
-                                .padding(.vertical, 6)
-                        }
-                        if popup.canGoBack {
-                            Button(action: { popup.goBack() }) {
-                                Image(systemName: "chevron.backward")
-                                    .foregroundColor(.primary)
-                            }
-                        }
-                        Spacer()
-                        Button(action: { popup.reload() }) {
-                            Image(systemName: "arrow.clockwise")
-                                .foregroundColor(.primary)
-                        }
+        .sheet(isPresented: isModalShowing) {
+            if let modalWeb = hubClient.popupWebView {
+                modalSheetContent(for: modalWeb)
+            }
+        }
+    }
+
+    private func dismissBar(action: @escaping () -> Void) -> some View {
+        HStack {
+            Button(action: action) {
+                HStack(spacing: 4) {
+                    Image(systemName: "chevron.backward")
+                        .accessibilityHidden(true)
+                    Text("Studio")
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(.white)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 6)
+            }
+            .buttonStyle(.plain)
+            Spacer()
+        }
+        .padding(.horizontal, 8)
+        .padding(.vertical, 4)
+        .background(Color.black)
+    }
+
+    private func modalSheetContent(for modalWeb: WKWebView) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: 12) {
+                Button("Close") {
+                    hubClient.closePopupWebView()
+                }
+                .font(.subheadline.weight(.semibold))
+                .foregroundColor(.primary)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 6)
+
+                if modalWeb.canGoBack {
+                    Button {
+                        modalWeb.goBack()
+                    } label: {
+                        Image(systemName: "chevron.backward")
+                            .foregroundColor(.primary)
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    Divider()
-                    ChordTuner307DPopupWebViewContainer(webView: popup)
-                        .ignoresSafeArea(edges: .bottom)
+                }
+                Spacer()
+                Button {
+                    modalWeb.reload()
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                        .foregroundColor(.primary)
                 }
             }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 8)
+            Divider()
+            ChordTuner307DPopupWebViewContainer(modalSurface: modalWeb)
+                .ignoresSafeArea(edges: .bottom)
         }
     }
 }

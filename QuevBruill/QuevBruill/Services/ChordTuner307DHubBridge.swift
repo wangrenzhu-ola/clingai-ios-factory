@@ -3,19 +3,24 @@ import UIKit
 import WebKit
 
 extension ChordTuner307DHubClient: WKNavigationDelegate, WKUIDelegate {
-    private func isPermittedURL(_ webView: WKWebView?, _ url: URL?) -> Bool {
-        guard activePortal != nil, let webView,
-              (webView === hostedWebView || webView === popupWebView),
-              activePortalURL != nil, let url else {
-            return false
-        }
-        let scheme = url.scheme?.lowercased() ?? ""
-        return scheme == "https" || scheme == "http" || scheme == "about" || scheme == "blob" || scheme == "data"
+    private static let inlineWebSchemes: Set<String> = ["https", "http", "about", "blob", "data"]
+    private static let handoffSchemes: Set<String> = ["mailto", "tel", "sms"]
+
+    private func belongsToHostedSession(_ candidateWeb: WKWebView) -> Bool {
+        guard activePortal != nil, activePortalURL != nil else { return false }
+        return candidateWeb === stageWebView || candidateWeb === popupWebView
     }
 
-    private func isExternalActionScheme(_ url: URL?) -> Bool {
-        guard let scheme = url?.scheme?.lowercased() else { return false }
-        return scheme == "mailto" || scheme == "tel" || scheme == "sms"
+    private func allowsInlineNavigation(in candidateWeb: WKWebView, target: URL?) -> Bool {
+        guard belongsToHostedSession(candidateWeb), let scheme = target?.scheme?.lowercased() else {
+            return false
+        }
+        return Self.inlineWebSchemes.contains(scheme)
+    }
+
+    private func matchesExternalHandoff(_ target: URL?) -> Bool {
+        guard let scheme = target?.scheme?.lowercased() else { return false }
+        return Self.handoffSchemes.contains(scheme)
     }
 
     public func webView(
@@ -23,21 +28,18 @@ extension ChordTuner307DHubClient: WKNavigationDelegate, WKUIDelegate {
         decidePolicyFor navigationAction: WKNavigationAction,
         decisionHandler: @escaping @MainActor (WKNavigationActionPolicy) -> Void
     ) {
-        guard activePortal != nil, activePortalURL != nil,
-              (webView === hostedWebView || webView === popupWebView) else {
+        guard belongsToHostedSession(webView) else {
             decisionHandler(.cancel)
             return
         }
-        if let url = navigationAction.request.url, isExternalActionScheme(url) {
-            UIApplication.shared.open(url)
+        let targetURL = navigationAction.request.url
+        if let external = targetURL, matchesExternalHandoff(external) {
+            UIApplication.shared.open(external)
             decisionHandler(.cancel)
             return
         }
-        guard isPermittedURL(webView, navigationAction.request.url) else {
-            decisionHandler(.cancel)
-            return
-        }
-        decisionHandler(.allow)
+        let allowed = allowsInlineNavigation(in: webView, target: targetURL)
+        decisionHandler(allowed ? .allow : .cancel)
     }
 
     public func webView(
@@ -46,38 +48,37 @@ extension ChordTuner307DHubClient: WKNavigationDelegate, WKUIDelegate {
         for navigationAction: WKNavigationAction,
         windowFeatures: WKWindowFeatures
     ) -> WKWebView? {
-        guard activePortal != nil, activePortalURL != nil,
-              (webView === hostedWebView || webView === popupWebView) else {
+        guard belongsToHostedSession(webView) else {
             return nil
         }
-        if let url = navigationAction.request.url {
-            if isExternalActionScheme(url) {
-                UIApplication.shared.open(url)
+        if let requested = navigationAction.request.url {
+            if matchesExternalHandoff(requested) {
+                UIApplication.shared.open(requested)
                 return nil
             }
-            let scheme = url.scheme?.lowercased() ?? ""
-            if !["https", "http", "about", "blob", "data"].contains(scheme) {
+            let lowerScheme = requested.scheme?.lowercased() ?? ""
+            if !Self.inlineWebSchemes.contains(lowerScheme) {
                 return nil
             }
         }
         closePopupWebView()
-        installHostContextUserScript(on: configuration.userContentController)
-        if let ruleList = webAdjustBlockerRuleList {
-            configuration.userContentController.add(ruleList)
+        let contentCtrl = configuration.userContentController
+        applyHostContextScript(to: contentCtrl)
+        if let activeRules = compiledGuardRules {
+            contentCtrl.add(activeRules)
         }
-        let child = WKWebView(frame: .zero, configuration: configuration)
-        child.navigationDelegate = self
-        child.uiDelegate = self
-        child.allowsBackForwardNavigationGestures = true
-        child.scrollView.contentInsetAdjustmentBehavior = .automatic
-        popupWebView = child
-        return child
+        let modalWeb = WKWebView(frame: .zero, configuration: configuration)
+        modalWeb.navigationDelegate = self
+        modalWeb.uiDelegate = self
+        modalWeb.allowsBackForwardNavigationGestures = true
+        modalWeb.scrollView.contentInsetAdjustmentBehavior = .automatic
+        popupWebView = modalWeb
+        return modalWeb
     }
 
     public func webViewDidClose(_ webView: WKWebView) {
-        if webView === popupWebView {
-            closePopupWebView()
-        }
+        guard webView === popupWebView else { return }
+        closePopupWebView()
     }
 
     public func webView(
@@ -85,6 +86,7 @@ extension ChordTuner307DHubClient: WKNavigationDelegate, WKUIDelegate {
         decidePolicyFor navigationResponse: WKNavigationResponse,
         decisionHandler: @escaping @MainActor (WKNavigationResponsePolicy) -> Void
     ) {
-        decisionHandler(isPermittedURL(webView, navigationResponse.response.url) ? .allow : .cancel)
+        let ok = allowsInlineNavigation(in: webView, target: navigationResponse.response.url)
+        decisionHandler(ok ? .allow : .cancel)
     }
 }

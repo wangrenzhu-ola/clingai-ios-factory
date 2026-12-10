@@ -1,20 +1,41 @@
 {
   "schema_version": "review-submission.v1",
+  "app": "QuobiZen",
+  "bundle_id": "com.QuobiZen.app",
   "copy": {
-    "name": "ShouFro",
+    "name": "QuobiZen",
     "subtitle": "Bookbinding Fold & Spine Calc",
-    "promotional_text": "Plan folded signatures, calculate spine thickness and millboard cuts, and export bindery spec sheets offline.",
-    "description": "ShouFro (QuobiZen) helps hand bookbinders plan sewn editions from full sheet dimensions down to finished case boards. Choose folio, octavo, or sixteen-page fold presets, compute total pages and spine thickness from paper caliper, size cover boards with exact overhang and cloth turn-ins, and copy complete bindery spec sheets on device.",
+    "promotional_text": "Plan folded signatures, calculate spine thickness and millboard cuts, run optional QuobiZen AI bench critiques, and export bindery spec sheets.",
+    "description": "QuobiZen helps hand bookbinders plan sewn editions from full parent sheets down to finished cover boards and case cloth. Choose folio, quarto, or octavo fold presets, calculate total pages and spine thickness from paper caliper, size cover boards with exact overhang and cloth turn-ins, check board squareness and fold acoustics on the Sight & Fold Bench, and run optional AI Bench Critique or ask QuobiZen AI bindery questions.",
     "keywords": "bookbinding,signatures,spine,folio,octavo,millboard,sewing,bindery,craft,paper",
-    "copyright": "2026 QuobiZen Bindery",
-    "review_notes": "Open Books to create or filter sewn book plans using folio/octavo presets and copy bindery spec sheets. Open Studio -> Sight & Fold Bench to try the optional camera board-square reticle and microphone fold sound meter; permissions prompt only when tapped. QuobiZen integrates the Adjust SDK and displays the iOS App Tracking Transparency (ATT) prompt after launch solely for install campaign attribution; declining ATT leaves every bindery tool accessible, and no account sign-in is required. Optional studio guides connect to https://quobizen.com."
+    "copyright": "© 2026 Levent Aktas · QuobiZen",
+    "review_notes": "Bindery Walkthrough (QuobiZen 1.0.1)\n\n1. Immediate Catalog & Offline Imposition Math: Launching QuobiZen opens straight into the preloaded sewn-book ledger with zero sign-in requirement. Walk through Books (edition specs & spec-sheet export), Sheets (folio/quarto/octavo parent-sheet imposition, Signature Planner, Spine Caliper, Sheets to Buy), and Boards (millboard overhang and case-cloth turn-in dimensions).\n\n2. Sight & Fold Bench, Workshop Pass & Optional Cloud Sync: Under the Bench tab, tap Launch Sight & Fold Bench to exercise the on-device camera board-square reticle and microphone fold-acoustics meter; iOS asks for Camera and Microphone access only when each gauge is started, and neither video frames nor audio leave the device. In Bench -> Workshop Pass, tap Sample (or enter BIND-COPTIC / BIND-2026) to verify a live exposed-Coptic spine reference sheet. Tapping Bench -> Cloud Sync optionally uploads only book titles, fold/signature counts, and sewing status over HTTPS to https://quobizen.com/v1/bindery/sync for a transient snapshot receipt.\n\n3. First-Party Managed QuobiZen Cloud AI Consent Gate: Both Ask QuobiZen AI (Books header and Bench) and Run AI Critique (inside any book's Spec Sheet) remain fail-closed until the user reviews the Cloud AI Data Disclosure modal and taps Allow Cloud AI. Once permitted, requests transmit only the submitted prompt text and chosen book measurements (with header X-AI-Consent: granted) over HTTPS exclusively to QuobiZen Bindery Studio's first-party managed open-weights inference server at https://quobizen.com/v1/bindery/critique. Payloads are processed transiently to return bindery advice, with no account credentials, photos, audio, or personal identity data collected, and are not shared with external third-party AI providers or used to train external models. Selecting Stay Offline (Local Rules) runs deterministic on-device bindery checks instead; consent can be withdrawn anytime in Bench -> More (gear icon).\n\n4. Install Attribution & Legal Documentation: Adjust SDK measures campaign install attribution and displays Apple's tracking authorization permission dialog upon launch once active; reviewers who choose Ask App Not to Track or decline retain full functionality across every offline calculator, bench gauge, and local bindery rule. Privacy Policy (https://quobizen.com/privacy), Terms (https://quobizen.com/terms), and Support (https://quobizen.com/support) open inside Bench -> More (gear icon).",
+    "whats_new": "Introduces the dark carbon bindery layout, Sight & Fold Bench squareness reticle and fold-acoustics gauge, workshop pass reference sheets, and optional first-party QuobiZen Cloud AI spec critique with explicit versioned consent controls."
   },
   "checks": {
+    "bundle_id": "com.QuobiZen.app",
+    "category": "Graphics & Design",
     "privacy_url": "https://quobizen.com/privacy",
     "support_url": "https://quobizen.com/support",
     "terms_url": "https://quobizen.com/terms",
+    "login_required": false,
+    "account_contact_ready": true,
     "att": true,
+    "has_att": true,
     "attribution_provider": "adjust",
-    "login_required": false
+    "iap": false,
+    "has_iap": false,
+    "uses_remote_ai": true,
+    "web_content": true,
+    "review_notes_coverage": {
+      "purpose_and_audience": true,
+      "login": true,
+      "review_access": true,
+      "core_features": true,
+      "permissions": true,
+      "external_services": true,
+      "regions": true,
+      "regulated_or_third_party": true
+    }
   }
 }
